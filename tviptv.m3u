@@ -39,7 +39,7 @@ https://live.fptplay53.net/epzhd1/htv4_hls.smil/chunklist.m3u8
 #EXTINF:-1 tvg-logo="https://vn.xemtv.net/image/htv9.png" group-title="HTV",HTV9
 https://live.fptplay53.net/epzhd1/htv9hd_vhls.smil/chunklist.m3u8
 #EXTINF:-1 tvg-logo="https://vn.xemtv.net/image/vinhlong1.png" group-title="THVL1",THVL1 HD
-https://live.fptplay53.net/epzhd2/vinhlong1_vhls.smil/chunklist_b5000000.m3u8
+https://live-a.fptplay53.net/live/media/vinhlong2/live247-hls-avc/vinhlong2-avc1_400000=10004-mp4a_140800_vie=20000.m3u8?sign=1796044262-NDc2OTc3MQ-0-bfff7308787a9f560b924bf7671b1a2d
 #EXTINF:-1 tvg-logo="https://vn.xemtv.net/image/vinhlong2.png" group-title="THVL1",THVL2 HD
 https://live.fptplay53.net/epzhd2/vinhlong2_vhls.smil/chunklist_b5000000.m3u8
 #EXTINF:-1 tvg-logo="https://vn.xemtv.net/image/vinhlong3.png" group-title="THVL1",THVL3 HD
