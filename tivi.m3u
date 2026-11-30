@@ -3,3 +3,9 @@
 https://live-a.fptplay53.net/live/media/vinhlong1/live247-hls-avc/vinhlong1-avc1_2800000=10001-mp4a_140800_vie=20000.m3u8?sign=1796043974-NDc2OTc3MQ-0-cc26e612bc116927315402548802e837
 #EXTINF:-1 tvg-logo="https://vn.xemtv.net/image/vinhlong2.png" group-title="THVL1",THVL2 HD
 https://live-a.fptplay53.net/live/media/vinhlong2/live247-hls-avc/vinhlong2-avc1_400000=10004-mp4a_140800_vie=20000.m3u8?sign=1796044262-NDc2OTc3MQ-0-bfff7308787a9f560b924bf7671b1a2d
+#EXTINF:-1 tvg-logo="https://vn.xemtv.net/image/vinhlong3.png" group-title="THVL1",THVL3 HD
+https://live-a.fptplay53.net/live/media/vinhlong3/live247-hls-avc/vinhlong3-avc1_2800000=10001-mp4a_140800_vie=20000.m3u8?sign=1796045003-NDc2OTc3MQ-0-f3bcaa8739d54d908e71b95c223a00fe
+#EXTINF:-1 tvg-logo="https://vn.xemtv.net/image/vinhlong4.png" group-title="THVL1",THVL4 HD
+https://live.fptplay53.net/epzhd2/vinhlong4-hd_vhls.smil/chunklist_b5000000.m3u8?sign=1796045373-NDc2OTc3MQ-0-006ad0fca31cd3f389240c625dad035b
+#EXTINF:-1 tvg-logo="https://freem3u.xyz/static/images/diaphuong/vinhlong5.png" group-title="THVL1",THVL5 HD
+https://live.fptplay53.net/epzhd2/vinhlong5hd_vhls.smil/chunklist_b5000000.m3u8
