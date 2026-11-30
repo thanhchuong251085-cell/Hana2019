@@ -154,7 +154,7 @@ https://cdn.sonlatv.vn/live/28595222e707a364251b8724717894baa46/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://vn.xemtv.net/image/haugiang.png" group-title="XemTV",HGTV
 https://megasystems-6c680321cd.gw-dthcdn.com/haugiangtv/haugiangtv.m3u8
 #EXTINF:-1 tvg-logo="https://vn.xemtv.net/image/khanhhoa.png" group-title="XemTV",KTV
-https://live.fptplay53.net/epzsd1/khanhhoa_hls.smil/chunklist.m3u8
+https://liveh12.vtvprime.vn/hls/KHANHHOATV/index.m3u8
 #EXTINF:-1 tvg-logo="https://vn.xemtv.net/image/kontum.png" group-title="XemTV",KRT
 https://live.fptplay53.net/epzsd1/kontum_hls.smil/chunklist.m3u8
 #EXTINF:-1 tvg-logo="https://vn.xemtv.net/image/huetv.png" group-title="XemTV",TRT
