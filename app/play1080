@@ -1,0 +1,846 @@
+package com.chuong.karahana
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PixelFormat
+import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.os.Handler
+import android.os.Looper
+import android.util.AttributeSet
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.SeekBar
+import android.widget.TextView
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.PlayerView
+import org.schabi.newpipe.extractor.NewPipe
+import org.schabi.newpipe.extractor.stream.AudioStream
+import org.schabi.newpipe.extractor.stream.StreamInfo
+import org.schabi.newpipe.extractor.stream.VideoStream
+import java.util.Locale
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicLong
+
+private class LocalPlayPauseDrawable(private val density: Float) : Drawable() {
+    var isPlayingState: Boolean = true
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidateSelf()
+            }
+        }
+
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE
+        style = Paint.Style.FILL
+    }
+
+    override fun draw(canvas: Canvas) {
+        val b = bounds
+        if (b.width() <= 0 || b.height() <= 0) return
+
+        val w = b.width().toFloat()
+        val h = b.height().toFloat()
+        val cy = h / 2f
+
+        if (isPlayingState) {
+            val barW = (2.6f * density).coerceAtLeast(3f)
+            val barH = h * 0.56f
+            val gap = (3.2f * density).coerceAtLeast(4f)
+            val totalW = barW * 2f + gap
+            val left1 = (w - totalW) / 2f
+            val top = cy - barH / 2f
+            val bottom = cy + barH / 2f
+            val corner = 1.2f * density
+
+            canvas.drawRoundRect(left1, top, left1 + barW, bottom, corner, corner, paint)
+            canvas.drawRoundRect(left1 + barW + gap, top, left1 + barW * 2f + gap, bottom, corner, corner, paint)
+        } else {
+            val triW = w * 0.52f
+            val triH = h * 0.58f
+            val left = (w - triW) / 2f + (1.2f * density)
+            val top = cy - triH / 2f
+            val bottom = cy + triH / 2f
+
+            val path = Path().apply {
+                moveTo(left, top)
+                lineTo(left + triW, cy)
+                lineTo(left, bottom)
+                close()
+            }
+            canvas.drawPath(path, paint)
+        }
+    }
+
+    override fun setAlpha(alpha: Int) {
+        paint.alpha = alpha
+        invalidateSelf()
+    }
+
+    override fun setColorFilter(colorFilter: ColorFilter?) {
+        paint.colorFilter = colorFilter
+        invalidateSelf()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+}
+
+private class LocalYouTubeFullscreenDrawable(private val density: Float) : Drawable() {
+    var isExpanded: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidateSelf()
+            }
+        }
+
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE
+        style = Paint.Style.STROKE
+        strokeWidth = (1.9f * density).coerceAtLeast(2.2f)
+        strokeCap = Paint.Cap.SQUARE
+        strokeJoin = Paint.Join.MITER
+    }
+
+    override fun draw(canvas: Canvas) {
+        val b = bounds
+        if (b.width() <= 0 || b.height() <= 0) return
+
+        val pad = (6.5f * density)
+        val left = b.left + pad
+        val top = b.top + pad
+        val right = b.right - pad
+        val bottom = b.bottom - pad
+        if (right <= left || bottom <= top) return
+
+        val hook = ((right - left).coerceAtMost(bottom - top) * 0.34f).coerceAtLeast(3.5f * density)
+
+        if (!isExpanded) {
+            canvas.drawLine(left, top + hook, left, top, paint)
+            canvas.drawLine(left, top, left + hook, top, paint)
+
+            canvas.drawLine(right - hook, top, right, top, paint)
+            canvas.drawLine(right, top, right, top + hook, paint)
+
+            canvas.drawLine(left, bottom - hook, left, bottom, paint)
+            canvas.drawLine(left, bottom, left + hook, bottom, paint)
+
+            canvas.drawLine(right - hook, bottom, right, bottom, paint)
+            canvas.drawLine(right, bottom, right, bottom - hook, paint)
+        } else {
+            canvas.drawLine(left + hook, top, left + hook, top + hook, paint)
+            canvas.drawLine(left, top + hook, left + hook, top + hook, paint)
+
+            canvas.drawLine(right - hook, top, right - hook, top + hook, paint)
+            canvas.drawLine(right - hook, top + hook, right, top + hook, paint)
+
+            canvas.drawLine(left + hook, bottom - hook, left + hook, bottom, paint)
+            canvas.drawLine(left, bottom - hook, left + hook, bottom - hook, paint)
+
+            canvas.drawLine(right - hook, bottom - hook, right - hook, bottom, paint)
+            canvas.drawLine(right - hook, bottom - hook, right, bottom - hook, paint)
+        }
+    }
+
+    override fun setAlpha(alpha: Int) {
+        paint.alpha = alpha
+        invalidateSelf()
+    }
+
+    override fun setColorFilter(colorFilter: ColorFilter?) {
+        paint.colorFilter = colorFilter
+        invalidateSelf()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+}
+
+@UnstableApi
+class Play1080 @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyleAttr: Int = 0
+) : FrameLayout(context, attrs, defStyleAttr) {
+
+    companion object {
+        const val IDLE_CAR_VIDEO_ID = "6BlfNIfGFfM"
+        private const val MAX_RETRY_COUNT = 3
+        private const val MAX_VIDEO_HEIGHT = 1080
+        private const val MIN_VIDEO_HEIGHT = 360
+
+        private const val MIN_BUFFER_MS = 20000
+        private const val MAX_BUFFER_MS = 45000
+        private const val BUFFER_FOR_PLAYBACK_MS = 3000
+        private const val BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS = 5000
+
+        private const val CONTROL_AUTO_HIDE_MS = 3500L
+        private const val PROGRESS_TICK_MS = 500L
+
+        // Mức gain tuyến tính cố định an toàn, không nén dải động (DRC) để giữ âm thanh sạch và tách bạch
+        private const val CLEAN_LINEAR_AUDIO_VOLUME = 0.80f
+    }
+
+    var onSongEnded: (() -> Unit)? = null
+    var onToggleFullscreen: ((Boolean) -> Unit)? = null
+    var onSongTitleReady: ((String) -> Unit)? = null
+    var onIdleStateChanged: ((Boolean) -> Unit)? = null
+
+    private var playerView: PlayerView? = null
+    private var touchOverlay: View? = null
+    private var controlBar: LinearLayout? = null
+    private var btnPlayPause: ImageView? = null
+    private var playPauseDrawable: LocalPlayPauseDrawable? = null
+    private var seekBarProgress: SeekBar? = null
+    private var tvTime: TextView? = null
+    private var btnFullscreen: ImageView? = null
+    private var fullscreenDrawable: LocalYouTubeFullscreenDrawable? = null
+
+    private var player: ExoPlayer? = null
+    private var trackSelector: DefaultTrackSelector? = null
+    private var mediaFactory: KaraokeMediaFactory? = null
+
+    private var currentVideoId: String = IDLE_CAR_VIDEO_ID
+    private var currentWatchUrl: String = "https://www.youtube.com/watch?v=$IDLE_CAR_VIDEO_ID"
+    private var currentVideoUrl: String = ""
+    private var currentAudioUrls: List<String> = emptyList()
+    private var currentAudioIndex: Int = 0
+
+    private var isIdleCarMode: Boolean = true
+    private var isFullscreenMode: Boolean = false
+    private var isControlBarVisible: Boolean = false
+    private var isUserSeeking: Boolean = false
+    private var retryCount: Int = 0
+    private var resumePositionMs: Long = 0L
+
+    private val sessionId = AtomicLong(0L)
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val extractExecutor = Executors.newSingleThreadExecutor()
+
+    private fun Int.dp(): Int = (this * resources.displayMetrics.density).toInt()
+
+    private val autoHideRunnable = Runnable {
+        hideControlBar()
+    }
+
+    private val progressRunnable = object : Runnable {
+        override fun run() {
+            if (visibility == View.VISIBLE && player != null) {
+                syncProgressAndPlayState()
+                mainHandler.postDelayed(this, PROGRESS_TICK_MS)
+            }
+        }
+    }
+
+    private fun formatMs(ms: Long): String {
+        val totalSec = ms.coerceAtLeast(0L) / 1000L
+        val mins = totalSec / 60L
+        val secs = totalSec % 60L
+        return String.format(Locale.US, "%02d:%02d", mins, secs)
+    }
+
+    private fun syncProgressAndPlayState() {
+        val exo = player ?: return
+        val duration = exo.duration.takeIf { it > 0L } ?: 0L
+        val position = exo.currentPosition.coerceAtLeast(0L).coerceAtMost(if (duration > 0L) duration else Long.MAX_VALUE)
+
+        if (!isUserSeeking) {
+            val maxSeek = duration.coerceAtLeast(1L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+            seekBarProgress?.max = maxSeek
+            seekBarProgress?.progress = position.coerceAtMost(maxSeek.toLong()).toInt()
+        }
+
+        tvTime?.text = "${formatMs(position)} / ${formatMs(duration)}"
+        playPauseDrawable?.isPlayingState = exo.isPlaying
+        btnPlayPause?.invalidate()
+    }
+
+    private fun startProgressLoop() {
+        mainHandler.removeCallbacks(progressRunnable)
+        mainHandler.post(progressRunnable)
+    }
+
+    private fun stopProgressLoop() {
+        mainHandler.removeCallbacks(progressRunnable)
+    }
+
+    private fun hideControlBar() {
+        mainHandler.removeCallbacks(autoHideRunnable)
+        isControlBarVisible = false
+        controlBar?.visibility = View.GONE
+    }
+
+    private fun showControlBar() {
+        if (visibility != View.VISIBLE) return
+        isControlBarVisible = true
+        syncProgressAndPlayState()
+        controlBar?.visibility = View.VISIBLE
+        touchOverlay?.bringToFront()
+        controlBar?.bringToFront()
+        startProgressLoop()
+        mainHandler.removeCallbacks(autoHideRunnable)
+        mainHandler.postDelayed(autoHideRunnable, CONTROL_AUTO_HIDE_MS)
+    }
+
+    private fun toggleControlBar() {
+        if (isControlBarVisible) {
+            hideControlBar()
+        } else {
+            showControlBar()
+        }
+    }
+
+    init {
+        setBackgroundColor(Color.BLACK)
+        val density = resources.displayMetrics.density
+
+        playerView = PlayerView(context).apply {
+            layoutParams = LayoutParams(
+                LayoutParams.MATCH_PARENT,
+                LayoutParams.MATCH_PARENT,
+                Gravity.CENTER
+            )
+            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+            useController = false
+        }
+        addView(playerView)
+
+        touchOverlay = View(context).apply {
+            setBackgroundColor(Color.TRANSPARENT)
+            isClickable = true
+            isFocusable = true
+            layoutParams = LayoutParams(
+                LayoutParams.MATCH_PARENT,
+                LayoutParams.MATCH_PARENT
+            )
+            setOnClickListener {
+                toggleControlBar()
+            }
+        }
+        addView(touchOverlay)
+
+        controlBar = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            visibility = View.GONE
+            isClickable = true
+            setPadding(10.dp(), 5.dp(), 10.dp(), 5.dp())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 10.dp().toFloat()
+                setColor(Color.parseColor("#B8141414"))
+            }
+            layoutParams = LayoutParams(
+                LayoutParams.MATCH_PARENT,
+                LayoutParams.WRAP_CONTENT
+            ).apply {
+                gravity = Gravity.BOTTOM
+                leftMargin = 16.dp()
+                rightMargin = 16.dp()
+                bottomMargin = 10.dp()
+            }
+        }
+
+        playPauseDrawable = LocalPlayPauseDrawable(density).apply {
+            isPlayingState = true
+        }
+        btnPlayPause = ImageView(context).apply {
+            setImageDrawable(playPauseDrawable)
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            setPadding(5.dp(), 5.dp(), 5.dp(), 5.dp())
+            layoutParams = LinearLayout.LayoutParams(30.dp(), 30.dp())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 6.dp().toFloat()
+                setColor(Color.parseColor("#00B88A"))
+            }
+            setOnClickListener {
+                val exo = player ?: return@setOnClickListener
+                if (exo.isPlaying) exo.pause() else exo.play()
+                syncProgressAndPlayState()
+                showControlBar()
+            }
+        }
+        controlBar?.addView(btnPlayPause)
+
+        seekBarProgress = SeekBar(context).apply {
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                leftMargin = 10.dp()
+                rightMargin = 10.dp()
+            }
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    if (fromUser) {
+                        val duration = player?.duration?.takeIf { it > 0L } ?: 0L
+                        tvTime?.text = "${formatMs(progress.toLong())} / ${formatMs(duration)}"
+                    }
+                }
+
+                override fun onStartTrackingTouch(seekBar: SeekBar?) {
+                    isUserSeeking = true
+                    mainHandler.removeCallbacks(autoHideRunnable)
+                }
+
+                override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                    isUserSeeking = false
+                    val targetPos = (seekBar?.progress ?: 0).toLong()
+                    player?.seekTo(targetPos)
+                    syncProgressAndPlayState()
+                    showControlBar()
+                }
+            })
+        }
+        controlBar?.addView(seekBarProgress)
+
+        tvTime = TextView(context).apply {
+            text = "00:00 / 00:00"
+            setTextColor(Color.WHITE)
+            textSize = 11f
+            setTypeface(Typeface.MONOSPACE, Typeface.BOLD)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                rightMargin = 10.dp()
+            }
+        }
+        controlBar?.addView(tvTime)
+
+        fullscreenDrawable = LocalYouTubeFullscreenDrawable(density).apply {
+            isExpanded = false
+        }
+        btnFullscreen = ImageView(context).apply {
+            setImageDrawable(fullscreenDrawable)
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            layoutParams = LinearLayout.LayoutParams(30.dp(), 30.dp())
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 6.dp().toFloat()
+                setColor(Color.parseColor("#33FFFFFF"))
+            }
+            setOnClickListener {
+                isFullscreenMode = !isFullscreenMode
+                fullscreenDrawable?.isExpanded = isFullscreenMode
+                btnFullscreen?.invalidate()
+                onToggleFullscreen?.invoke(isFullscreenMode)
+                showControlBar()
+            }
+        }
+        controlBar?.addView(btnFullscreen)
+
+        addView(controlBar)
+
+        mediaFactory = KaraokeMediaFactory(context.applicationContext)
+        ensureNewPipeReady()
+        setupExoPlayer()
+        playerView?.player = player
+    }
+
+    override fun onInterceptTouchEvent(ev: MotionEvent?): Boolean {
+        if (ev?.action == MotionEvent.ACTION_DOWN && visibility == View.VISIBLE) {
+            mainHandler.removeCallbacks(autoHideRunnable)
+        }
+        return super.onInterceptTouchEvent(ev)
+    }
+
+    fun setFullscreenState(fullscreen: Boolean) {
+        isFullscreenMode = fullscreen
+        fullscreenDrawable?.isExpanded = fullscreen
+        btnFullscreen?.invalidate()
+    }
+
+    private fun ensureNewPipeReady() {
+        try {
+            if (NewPipe.getDownloader() == null) {
+                NewPipe.init(DownloaderImpl())
+            }
+        } catch (_: Throwable) {
+            try {
+                NewPipe.init(DownloaderImpl())
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
+    private fun setupExoPlayer() {
+        val selector = DefaultTrackSelector(context).apply {
+            setParameters(buildUponParameters().setTunnelingEnabled(false))
+        }
+        trackSelector = selector
+
+        val renderersFactory = DefaultRenderersFactory(context).apply {
+            setEnableDecoderFallback(true)
+        }
+
+        val loadControl = DefaultLoadControl.Builder()
+            .setBufferDurationsMs(
+                MIN_BUFFER_MS,
+                MAX_BUFFER_MS,
+                BUFFER_FOR_PLAYBACK_MS,
+                BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS
+            )
+            .setPrioritizeTimeOverSizeThresholds(true)
+            .build()
+
+        val cleanMusicAudioAttributes = AudioAttributes.Builder()
+            .setUsage(C.USAGE_MEDIA)
+            .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+            .build()
+
+        player = ExoPlayer.Builder(context, renderersFactory)
+            .setTrackSelector(selector)
+            .setLoadControl(loadControl)
+            .setUsePlatformDiagnostics(false)
+            .setWakeMode(C.WAKE_MODE_NETWORK)
+            .setHandleAudioBecomingNoisy(true)
+            .build()
+            .also { exo ->
+                exo.setAudioAttributes(cleanMusicAudioAttributes, /* handleAudioFocus = */ true)
+                exo.volume = CLEAN_LINEAR_AUDIO_VOLUME
+                exo.addListener(object : Player.Listener {
+                    override fun onIsPlayingChanged(isPlaying: Boolean) {
+                        keepScreenOn = isPlaying
+                        if (isPlaying) {
+                            retryCount = 0
+                            exo.volume = CLEAN_LINEAR_AUDIO_VOLUME
+                        }
+                        syncProgressAndPlayState()
+                    }
+
+                    override fun onPlaybackStateChanged(playbackState: Int) {
+                        when (playbackState) {
+                            Player.STATE_BUFFERING -> keepScreenOn = true
+                            Player.STATE_READY -> {
+                                exo.volume = CLEAN_LINEAR_AUDIO_VOLUME
+                                if (resumePositionMs > 0L) {
+                                    val seekTarget = resumePositionMs
+                                    resumePositionMs = 0L
+                                    exo.seekTo(seekTarget)
+                                }
+                            }
+                            Player.STATE_ENDED -> {
+                                resumePositionMs = 0L
+                                stopProgressLoop()
+                                hideControlBar()
+                                if (!isIdleCarMode) {
+                                    keepScreenOn = false
+                                    onSongEnded?.invoke()
+                                }
+                            }
+                            else -> {}
+                        }
+                        syncProgressAndPlayState()
+                    }
+
+                    override fun onPlayerError(error: PlaybackException) {
+                        val recoverableCodes = setOf(
+                            PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS,
+                            PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+                            PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
+                            PlaybackException.ERROR_CODE_IO_UNSPECIFIED,
+                            PlaybackException.ERROR_CODE_TIMEOUT,
+                            PlaybackException.ERROR_CODE_DECODING_FAILED,
+                            PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED
+                        )
+
+                        if (error.errorCode in recoverableCodes) {
+                            val currentPos = exo.currentPosition.coerceAtLeast(0L)
+
+                            if (isIdleCarMode) {
+                                if (retryCount < MAX_RETRY_COUNT) {
+                                    retryCount++
+                                    resumePositionMs = currentPos
+                                    exo.stop()
+                                    extractAndPlay(currentWatchUrl, currentVideoId, true, sessionId.get())
+                                }
+                                return
+                            }
+
+                            val nextAudioIndex = currentAudioIndex + 1
+
+                            if (currentVideoUrl.isNotEmpty() && nextAudioIndex < currentAudioUrls.size) {
+                                currentAudioIndex = nextAudioIndex
+                                resumePositionMs = currentPos
+                                exo.stop()
+                                playMerged(
+                                    videoUrl = currentVideoUrl,
+                                    audioUrl = currentAudioUrls[currentAudioIndex],
+                                    idle = false
+                                )
+                                return
+                            }
+
+                            if (retryCount < MAX_RETRY_COUNT) {
+                                retryCount++
+                                resumePositionMs = currentPos
+                                exo.stop()
+                                extractAndPlay(currentWatchUrl, currentVideoId, false, sessionId.get())
+                            }
+                        }
+                    }
+                })
+            }
+    }
+
+    private fun stopCurrentPlaybackImmediately(): Long {
+        val nextToken = sessionId.incrementAndGet()
+        retryCount = 0
+        resumePositionMs = 0L
+        currentVideoUrl = ""
+        currentAudioUrls = emptyList()
+        currentAudioIndex = 0
+        player?.apply {
+            stop()
+            clearMediaItems()
+            repeatMode = Player.REPEAT_MODE_OFF
+        }
+        return nextToken
+    }
+
+    fun playIdleCar() {
+        playVideoId(IDLE_CAR_VIDEO_ID, forceIdle = true)
+    }
+
+    fun playVideoId(videoId: String?, forceIdle: Boolean = false) {
+        val targetId = videoId?.trim().orEmpty().ifEmpty { IDLE_CAR_VIDEO_ID }
+        val idle = forceIdle || targetId == IDLE_CAR_VIDEO_ID
+
+        currentVideoId = targetId
+        isIdleCarMode = idle
+        currentWatchUrl = "https://www.youtube.com/watch?v=$targetId"
+
+        visibility = VISIBLE
+        playerView?.visibility = VISIBLE
+        playerView?.useController = false
+        touchOverlay?.visibility = VISIBLE
+        showControlBar()
+        onIdleStateChanged?.invoke(idle)
+
+        val activeToken = stopCurrentPlaybackImmediately()
+        extractAndPlay(currentWatchUrl, targetId, idle, activeToken)
+    }
+
+    fun stopForOffline() {
+        sessionId.incrementAndGet()
+        stopProgressLoop()
+        hideControlBar()
+        touchOverlay?.visibility = GONE
+        isIdleCarMode = false
+        currentVideoId = ""
+        currentVideoUrl = ""
+        currentAudioUrls = emptyList()
+        currentAudioIndex = 0
+        onIdleStateChanged?.invoke(false)
+        player?.apply {
+            stop()
+            clearMediaItems()
+            repeatMode = Player.REPEAT_MODE_OFF
+        }
+        playerView?.visibility = GONE
+        visibility = GONE
+    }
+
+    fun setPaused(paused: Boolean) {
+        player?.let { exo ->
+            if (paused) {
+                exo.pause()
+            } else {
+                exo.volume = CLEAN_LINEAR_AUDIO_VOLUME
+                exo.play()
+            }
+        }
+        syncProgressAndPlayState()
+    }
+
+    private fun parseHeight(resolution: String?): Int {
+        if (resolution.isNullOrBlank()) return 0
+        val match = Regex("(\\d{3,4})").find(resolution)
+        return match?.groupValues?.getOrNull(1)?.toIntOrNull() ?: 0
+    }
+
+    private fun selectBestVideoStream(streamInfo: StreamInfo): VideoStream? {
+        val validVideoOnly = streamInfo.videoOnlyStreams
+            ?.filter { !it.content.isNullOrEmpty() }
+            .orEmpty()
+
+        val capped1080Pool = validVideoOnly.filter {
+            val h = parseHeight(it.resolution)
+            h in MIN_VIDEO_HEIGHT..MAX_VIDEO_HEIGHT
+        }
+
+        val fallbackBelow1080 = validVideoOnly.filter {
+            val h = parseHeight(it.resolution)
+            h in 1..MAX_VIDEO_HEIGHT
+        }
+
+        val candidatePool = when {
+            capped1080Pool.isNotEmpty() -> capped1080Pool
+            fallbackBelow1080.isNotEmpty() -> fallbackBelow1080
+            else -> validVideoOnly
+        }
+
+        return candidatePool
+            .sortedWith(
+                compareByDescending<VideoStream> {
+                    it.format?.name?.contains("MP4", ignoreCase = true) == true
+                }.thenByDescending {
+                    parseHeight(it.resolution)
+                }
+            )
+            .firstOrNull()
+            ?: streamInfo.videoStreams
+                ?.filter { !it.content.isNullOrEmpty() }
+                ?.filter { parseHeight(it.resolution) in 1..MAX_VIDEO_HEIGHT }
+                ?.maxByOrNull { parseHeight(it.resolution) }
+    }
+
+    private fun rankAudioStreamUrls(streamInfo: StreamInfo): List<String> {
+        return streamInfo.audioStreams
+            ?.filter { !it.content.isNullOrEmpty() }
+            ?.sortedWith(
+                compareByDescending<AudioStream> { stream ->
+                    val itagVal = try { stream.itag } catch (_: Throwable) { -1 }
+                    if (itagVal == 251) 1 else 0
+                }
+                    .thenByDescending { it.averageBitrate }
+                    .thenBy { stream ->
+                        val fmt = stream.format?.name?.lowercase(Locale.US) ?: ""
+                        val mime = stream.format?.mimeType?.lowercase(Locale.US) ?: ""
+                        when {
+                            fmt.contains("opus") || mime.contains("opus") || fmt.contains("webm") -> 0
+                            fmt.contains("m4a") || fmt.contains("mp4") || mime.contains("mp4") || mime.contains("m4a") -> 1
+                            else -> 2
+                        }
+                    }
+            )
+            ?.mapNotNull { it.content }
+            ?.distinct()
+            ?: emptyList()
+    }
+
+    private fun createSingleStreamMediaSource(factory: KaraokeMediaFactory, videoUrl: String): MediaSource {
+        try {
+            val method = factory.javaClass.getMethod("createSingleSource", String::class.java)
+            val result = method.invoke(factory, videoUrl)
+            if (result is MediaSource) return result
+        } catch (_: Throwable) {
+        }
+        return DefaultMediaSourceFactory(context.applicationContext)
+            .createMediaSource(MediaItem.fromUri(videoUrl))
+    }
+
+    private fun extractAndPlay(
+        watchUrl: String,
+        videoId: String,
+        idle: Boolean,
+        token: Long
+    ) {
+        extractExecutor.execute {
+            if (token != sessionId.get()) return@execute
+            try {
+                ensureNewPipeReady()
+                val service = NewPipe.getServiceByUrl(watchUrl)
+                val streamInfo = StreamInfo.getInfo(service, watchUrl)
+                if (token != sessionId.get()) return@execute
+
+                val title = streamInfo.name ?: videoId
+                val videoUrl = selectBestVideoStream(streamInfo)?.content ?: ""
+
+                if (idle) {
+                    if (videoUrl.isNotEmpty()) {
+                        mainHandler.post {
+                            if (token != sessionId.get()) return@post
+                            currentVideoUrl = videoUrl
+                            currentAudioUrls = emptyList()
+                            currentAudioIndex = 0
+                            playSingleVideoImmediately(videoUrl, idle = true)
+                        }
+                    }
+                    return@execute
+                }
+
+                val rankedAudios = rankAudioStreamUrls(streamInfo)
+                val topAudioUrl = rankedAudios.firstOrNull() ?: ""
+
+                if (videoUrl.isNotEmpty() && topAudioUrl.isNotEmpty()) {
+                    mainHandler.post {
+                        if (token != sessionId.get()) return@post
+                        currentVideoUrl = videoUrl
+                        currentAudioUrls = rankedAudios
+                        currentAudioIndex = 0
+                        onSongTitleReady?.invoke(title)
+                        playMerged(videoUrl, topAudioUrl, idle = false)
+                    }
+                }
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
+    private fun playSingleVideoImmediately(videoUrl: String, idle: Boolean) {
+        val exo = player ?: return
+        val factory = mediaFactory ?: KaraokeMediaFactory(context.applicationContext).also { mediaFactory = it }
+        try {
+            val mediaSource = createSingleStreamMediaSource(factory, videoUrl)
+            exo.volume = CLEAN_LINEAR_AUDIO_VOLUME
+            exo.repeatMode = if (idle) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+            exo.setMediaSource(mediaSource)
+            exo.prepare()
+            exo.playWhenReady = true
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun playMerged(videoUrl: String, audioUrl: String, idle: Boolean) {
+        val exo = player ?: return
+        val factory = mediaFactory ?: KaraokeMediaFactory(context.applicationContext).also { mediaFactory = it }
+        try {
+            val mediaSource = if (audioUrl.isNotEmpty()) {
+                factory.createMergedSource(videoUrl, audioUrl)
+            } else {
+                createSingleStreamMediaSource(factory, videoUrl)
+            }
+            exo.volume = CLEAN_LINEAR_AUDIO_VOLUME
+            exo.repeatMode = if (idle) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+            exo.setMediaSource(mediaSource)
+            exo.prepare()
+            exo.playWhenReady = true
+        } catch (_: Throwable) {
+        }
+    }
+
+    fun releasePlayer() {
+        stopProgressLoop()
+        mainHandler.removeCallbacksAndMessages(null)
+        extractExecutor.shutdownNow()
+        keepScreenOn = false
+        playerView?.player = null
+        player?.release()
+        player = null
+        trackSelector = null
+        mediaFactory = null
+    }
+}
