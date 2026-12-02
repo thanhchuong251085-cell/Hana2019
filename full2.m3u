@@ -219,7 +219,7 @@ https://1011154949.vnns.net/CDN-FPT02/HTVC-GIADINH-HD-1080p/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://vn.xemtv.net/image/phim.png" group-title="HTV",HTVC Phim
 https://1011154949.vnns.net/CDN-FPT02/HTVC-PHIM-HD-1080p/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://vn.xemtv.net/image/phunu.png" group-title="HTV",HTVC Phụ Nữ
-https://1011154949.vnns.net/CDN-FPT02/HTVC-PHUNU-HD-1080p/playlist.m3u8
+https://freem3u.xyz/api/live/play.m3u8?vid=12
 #EXTINF:-1 tvg-logo="https://vn.xemtv.net/image/htvc-plus.png" group-title="HTV",HTVC Plus
 https://1011154949.vnns.net/CDN-FPT02/HTVC-PLUS-HD-1080p/playlist.m3u8
 #EXTINF:-1 tvg-logo="https://vn.xemtv.net/image/thuanviet.png" group-title="HTV",HTV Thuần Việt
