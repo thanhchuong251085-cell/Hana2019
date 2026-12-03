@@ -1,0 +1,352 @@
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: corsHeaders()
+      });
+    }
+
+    const path = url.pathname.replace(/\/+$/, "") || "/";
+
+    // Nếu bạn có link JSON danh sách nhạc/ảnh bìa riêng (mảng [...] hoặc { data: [...] }), dán vào đây:
+    const externalJsonUrl = "";
+
+    const genresConfig = [
+      { key: "nhac-tre", label: "Nhạc Trẻ", queries: ["nhạc trẻ", "nhac tre", "vpop"], color1: "#ff4b5c", color2: "#ff9068" },
+      { key: "nhac-tru-tinh", label: "Nhạc Trữ Tình", queries: ["nhạc trữ tình", "nhac tru tinh", "bolero"], color1: "#8e2de2", color2: "#4a00e0" },
+      { key: "nhac-remix", label: "Nhạc Remix", queries: ["nhạc remix", "nhac remix", "remix"], color1: "#f7971e", color2: "#ffd200" },
+      { key: "nhac-quoc-te", label: "Nhạc Quốc Tế", queries: ["nhạc quốc tế", "nhac quoc te", "us uk", "pop"], color1: "#00b09b", color2: "#96c93d" },
+      { key: "nhac-dance", label: "Nhạc Dance", queries: ["nhạc dance", "nhac dance", "dance", "edm"], color1: "#2193b0", color2: "#6dd5ed" },
+      { key: "nhac-rap", label: "Nhạc Rap", queries: ["nhạc rap", "nhac rap", "rap việt", "hip hop"], color1: "#373b44", color2: "#4286f4" }
+    ];
+
+    const perGenreLimit = 20;
+    const pool = await buildTrackPool(genresConfig, perGenreLimit, externalJsonUrl, ctx);
+
+    try {
+      if (path === "/" || path === "/health") {
+        return jsonResponse({
+          ok: true,
+          worker: "mp3zing",
+          perGenre: perGenreLimit,
+          genres: genresConfig.map((g) => g.label),
+          poolSize: pool.length,
+          routes: ["/zing/top100?limit=100", "/zing/search?q=..."]
+        });
+      }
+
+      // 1. TÌM KIẾM: Nhập từ khóa gì tìm hết tất cả bài khớp trong kho
+      if (path === "/zing/search") {
+        const q = (url.searchParams.get("q") || "").trim();
+        if (!q) {
+          return jsonResponse({ ok: false, error: "Thiếu từ khóa tìm kiếm (q)" }, 400);
+        }
+
+        const normQ = stripDiacritics(q);
+        const tokens = normQ.split(/\s+/).filter(Boolean);
+
+        const matched = pool.filter((item) => {
+          const hay = stripDiacritics(`${item.id} ${item.title} ${item.artist} ${item.genre} ${item.album}`);
+          return hay.includes(normQ) || tokens.every((tk) => hay.includes(tk));
+        });
+
+        const withThumbs = await enrichThumbs(matched, genresConfig, ctx);
+
+        return jsonResponse({
+          ok: true,
+          query: q,
+          count: withThumbs.length,
+          data: withThumbs
+        });
+      }
+
+      // 2. 100 BÀI GỢI Ý: Mỗi thể loại trong 6 thể loại lấy đúng 20 bài (120 bài), trộn ngẫu nhiên và lấy 100 bài
+      if (path === "/zing/top100") {
+        const limit = Math.min(
+          Math.max(parseInt(url.searchParams.get("limit") || "100", 10) || 100, 1),
+          120
+        );
+
+        const perGenrePicked = [];
+        for (const cfg of genresConfig) {
+          const listOfGenre = pool.filter((t) => t.genreKey === cfg.key);
+          perGenrePicked.push(...shuffleArray(listOfGenre).slice(0, perGenreLimit));
+        }
+
+        const combined = dedupeTracks(perGenrePicked);
+        const mixed = shuffleArray(combined).slice(0, limit);
+        const withThumbs = await enrichThumbs(mixed, genresConfig, ctx);
+
+        return jsonResponse({
+          ok: true,
+          perGenre: perGenreLimit,
+          genres: genresConfig.map((g) => g.label),
+          totalBeforeMix: combined.length,
+          count: withThumbs.length,
+          data: withThumbs
+        });
+      }
+
+      return jsonResponse({ ok: false, error: "Route không tồn tại" }, 404);
+    } catch (err) {
+      return jsonResponse({
+        ok: false,
+        error: err && err.message ? err.message : "Lỗi Worker"
+      }, 500);
+    }
+  }
+};
+
+function corsHeaders() {
+  return {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Cache-Control": "no-store"
+  };
+}
+
+function jsonResponse(obj, status = 200) {
+  return new Response(JSON.stringify(obj, null, 2), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      ...corsHeaders()
+    }
+  });
+}
+
+function stripDiacritics(str) {
+  return (str || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .trim();
+}
+
+function shuffleArray(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function dedupeTracks(list) {
+  const seen = new Set();
+  const out = [];
+  for (const item of list) {
+    if (!item || !item.title) continue;
+    const key = `k:${stripDiacritics(item.id || "")}|${stripDiacritics(item.title)}|${stripDiacritics(item.artist)}|${stripDiacritics(item.genreKey || "")}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(item);
+    }
+  }
+  return out;
+}
+
+function detectGenreKey(rawGenre, configs) {
+  const g = stripDiacritics(rawGenre || "");
+  for (const cfg of configs) {
+    if (g.includes(stripDiacritics(cfg.label)) || g.includes(stripDiacritics(cfg.key))) {
+      return cfg;
+    }
+    for (const q of cfg.queries) {
+      if (g.includes(stripDiacritics(q))) {
+        return cfg;
+      }
+    }
+  }
+  return configs[0];
+}
+
+function escapeXml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function makeFallbackThumb(genreCfg, indexNum = 1) {
+  const badge = escapeXml(genreCfg ? genreCfg.label : "Nhạc");
+  const c1 = (genreCfg && genreCfg.color1) || "#373b44";
+  const c2 = (genreCfg && genreCfg.color2) || "#4286f4";
+  const numText = `#${String(indexNum).padStart(2, "0")}`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${c1}"/>
+        <stop offset="100%" stop-color="${c2}"/>
+      </linearGradient>
+    </defs>
+    <rect width="300" height="300" rx="24" fill="url(#g)"/>
+    <circle cx="150" cy="115" r="46" fill="rgba(255,255,255,0.2)"/>
+    <polygon points="138,93 138,137 174,115" fill="#ffffff"/>
+    <text x="150" y="198" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="24" font-weight="bold">${badge}</text>
+    <text x="150" y="232" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-family="Arial, sans-serif" font-size="18">${numText}</text>
+  </svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+async function lookupArtworkUrl(title, artist = "", ctx = null) {
+  const cleanTitle = (title || "").trim();
+  const cleanArtist = (artist || "").trim();
+  if (!cleanTitle) return "";
+
+  const cacheKey = new Request(
+    `https://mp3zing-art.local/cover?t=${encodeURIComponent(stripDiacritics(cleanTitle))}&a=${encodeURIComponent(stripDiacritics(cleanArtist))}`
+  );
+  const cache = caches.default;
+
+  if (cache) {
+    const hit = await cache.match(cacheKey);
+    if (hit) {
+      const data = await hit.json();
+      return data.thumb || "";
+    }
+  }
+
+  const term = encodeURIComponent(`${cleanTitle} ${cleanArtist}`.trim());
+  const endpoint = `https://itunes.apple.com/search?term=${term}&country=VN&media=music&entity=song&limit=1`;
+
+  let thumb = "";
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3500);
+
+  try {
+    const res = await fetch(endpoint, { signal: controller.signal });
+    if (res.ok) {
+      const json = await res.json();
+      const first = Array.isArray(json.results) ? json.results[0] : null;
+      if (first && typeof first.artworkUrl100 === "string") {
+        thumb = first.artworkUrl100.replace(/100x100bb/i, "300x300bb");
+      }
+    }
+  } catch (_) {
+    thumb = "";
+  } finally {
+    clearTimeout(timer);
+  }
+
+  if (cache) {
+    const resp = new Response(JSON.stringify({ thumb }), {
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "public, max-age=86400"
+      }
+    });
+    if (ctx && ctx.waitUntil) {
+      ctx.waitUntil(cache.put(cacheKey, resp));
+    } else {
+      await cache.put(cacheKey, resp);
+    }
+  }
+
+  return thumb;
+}
+
+async function enrichThumbs(tracks, configs, ctx = null) {
+  const cfgMap = new Map(configs.map((c) => [c.key, c]));
+  const uniqueLookups = new Map();
+
+  for (const t of tracks) {
+    if (t.thumb) continue;
+    const key = `${stripDiacritics(t.title)}|${stripDiacritics(t.artist)}`;
+    if (!uniqueLookups.has(key)) {
+      uniqueLookups.set(key, { title: t.title, artist: t.artist });
+    }
+  }
+
+  const entries = Array.from(uniqueLookups.entries());
+  const foundMap = new Map();
+
+  const batchSize = 8;
+  for (let i = 0; i < entries.length; i += batchSize) {
+    const batch = entries.slice(i, i + batchSize);
+    await Promise.all(
+      batch.map(async ([key, pair]) => {
+        const art = await lookupArtworkUrl(pair.title, pair.artist, ctx);
+        foundMap.set(key, art);
+      })
+    );
+  }
+
+  return tracks.map((t, idx) => {
+    if (t.thumb) return t;
+    const key = `${stripDiacritics(t.title)}|${stripDiacritics(t.artist)}`;
+    const art = foundMap.get(key);
+    if (art) {
+      return { ...t, thumb: art };
+    }
+    const cfg = cfgMap.get(t.genreKey) || configs[0];
+    return {
+      ...t,
+      thumb: makeFallbackThumb(cfg, idx + 1)
+    };
+  });
+}
+
+async function fetchExternalJsonList(jsonUrl, configs) {
+  if (!jsonUrl) return [];
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const res = await fetch(jsonUrl, { signal: controller.signal });
+    if (!res.ok) return [];
+    const body = await res.json();
+    const rawArr = Array.isArray(body) ? body : (Array.isArray(body && body.data) ? body.data : []);
+    return rawArr
+      .filter((item) => item && (item.title || item.name))
+      .map((item, idx) => {
+        const matchedCfg = detectGenreKey(item.genre || item.category || "", configs);
+        return {
+          id: String(item.id || `EXT_${idx + 1}`),
+          title: String(item.title || item.name).trim(),
+          artist: String(item.artist || item.singer || "Zing MP3").trim(),
+          album: String(item.album || matchedCfg.label).trim(),
+          genre: String(item.genre || matchedCfg.label).trim(),
+          genreKey: matchedCfg.key,
+          thumb: String(item.thumb || item.thumbnail || item.cover || "").trim(),
+          previewUrl: String(item.previewUrl || item.streamUrl || item.url || "").trim(),
+          streamUrl: String(item.streamUrl || item.previewUrl || item.url || "").trim()
+        };
+      });
+  } catch (_) {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function buildTrackPool(configs, itemsPerGenre = 20, externalJsonUrl = "") {
+  const externalList = await fetchExternalJsonList(externalJsonUrl, configs);
+  const out = [...externalList];
+
+  for (const cfg of configs) {
+    const existingCount = out.filter((x) => x.genreKey === cfg.key).length;
+    for (let i = existingCount + 1; i <= itemsPerGenre; i++) {
+      const prefix = cfg.key.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
+      out.push({
+        id: `${prefix}_${String(i).padStart(2, "0")}`,
+        title: `${cfg.label} - Bài số ${i}`,
+        artist: cfg.label,
+        album: cfg.label,
+        genre: cfg.label,
+        genreKey: cfg.key,
+        thumb: "",
+        previewUrl: "",
+        streamUrl: ""
+      });
+    }
+  }
+
+  return dedupeTracks(out);
+}
