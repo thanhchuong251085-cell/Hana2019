@@ -1,0 +1,438 @@
+package com.chuong.karahana
+
+import android.content.Context
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import com.google.firebase.database.DatabaseReference
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.net.URLDecoder
+import java.util.Locale
+
+data class NhacOnlineItem(
+    val id: String,
+    val title: String,
+    val url: String,
+    val category: String,
+    val source: String = "custom_stream"
+)
+
+class NhacOnlineManager(
+    context: Context,
+    private val onStateChanged: (visibleItems: List<NhacOnlineItem>, categories: List<String>, selectedCategory: String) -> Unit,
+    private val onStatusMessage: (String) -> Unit
+) {
+    companion object {
+        const val CATEGORY_ALL = "TẤT CẢ"
+        const val DEFAULT_CATEGORY = "Nhạc trẻ"
+
+        private val BUILTIN_CATEGORIES = listOf(
+            "Nhạc trẻ",
+            "Nhạc trữ tình",
+            "Nhạc quốc tế",
+            "Hòa tấu không lời",
+            "Tình khúc phòng trà"
+        )
+    }
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val streamsFile = File(context.filesDir, "nhac_online_danh_sach.json")
+    private val categoriesFile = File(context.filesDir, "nhac_online_the_loai.json")
+
+    private val items = mutableListOf<NhacOnlineItem>()
+    private val customCategories = mutableListOf<String>()
+    private val selectedItemIds = LinkedHashSet<String>()
+    private var selectedCategory: String = CATEGORY_ALL
+    private var attachedRoomRef: DatabaseReference? = null
+
+    init {
+        loadCategoriesFromDisk()
+        loadStreamsFromDisk()
+    }
+
+    fun attachRoomRef(roomRef: DatabaseReference?) {
+        attachedRoomRef = roomRef
+    }
+
+    fun getAllItems(): List<NhacOnlineItem> = items.toList()
+
+    fun getCategories(): List<String> {
+        val set = LinkedHashSet<String>()
+        set.addAll(BUILTIN_CATEGORIES)
+        set.addAll(customCategories)
+        items.forEach { item ->
+            val cat = item.category.trim()
+            if (cat.isNotEmpty() && !cat.equals(CATEGORY_ALL, ignoreCase = true)) {
+                set.add(cat)
+            }
+        }
+        return set.toList()
+    }
+
+    fun getSelectedCategory(): String = selectedCategory
+
+    fun selectCategory(category: String) {
+        selectedCategory = if (category.isBlank()) CATEGORY_ALL else category.trim()
+        notifyState()
+    }
+
+    fun getFilteredItems(category: String = selectedCategory): List<NhacOnlineItem> {
+        val catFilter = category.trim()
+        return items.filter { item ->
+            catFilter.isEmpty() ||
+                    catFilter.equals(CATEGORY_ALL, ignoreCase = true) ||
+                    item.category.equals(catFilter, ignoreCase = true)
+        }
+    }
+
+    fun groupItemsByCategory(filteredItems: List<NhacOnlineItem>): List<Pair<String, List<NhacOnlineItem>>> {
+        val grouped = LinkedHashMap<String, MutableList<NhacOnlineItem>>()
+        for (item in filteredItems) {
+            val catKey = item.category.trim().ifEmpty { DEFAULT_CATEGORY }
+            grouped.getOrPut(catKey) { mutableListOf() }.add(item)
+        }
+        return grouped.map { it.key to it.value }
+    }
+
+    fun isItemChecked(itemId: String): Boolean = selectedItemIds.contains(itemId)
+
+    fun getCheckedCount(): Int = selectedItemIds.size
+
+    fun isCategoryAllChecked(categoryItems: List<NhacOnlineItem>): Boolean {
+        if (categoryItems.isEmpty()) return false
+        return categoryItems.all { selectedItemIds.contains(it.id) }
+    }
+
+    fun toggleCategorySelection(categoryItems: List<NhacOnlineItem>) {
+        if (categoryItems.isEmpty()) return
+        val ids = categoryItems.map { it.id }
+        val allChecked = selectedItemIds.containsAll(ids)
+        if (allChecked) {
+            selectedItemIds.removeAll(ids.toSet())
+        } else {
+            selectedItemIds.addAll(ids)
+        }
+        notifyState()
+    }
+
+    fun toggleItemChecked(itemId: String) {
+        if (!selectedItemIds.add(itemId)) {
+            selectedItemIds.remove(itemId)
+        }
+        notifyState()
+    }
+
+    fun toggleSelectAll(targetList: List<NhacOnlineItem>) {
+        val ids = targetList.map { it.id }
+        val allAlreadySelected = ids.isNotEmpty() && selectedItemIds.containsAll(ids)
+        if (allAlreadySelected) {
+            selectedItemIds.removeAll(ids.toSet())
+        } else {
+            selectedItemIds.clear()
+            selectedItemIds.addAll(ids)
+        }
+        notifyState()
+    }
+
+    fun ensureCategory(rawName: String): String {
+        val clean = formatCapitalized(rawName)
+        if (clean.isEmpty() || clean.equals(CATEGORY_ALL, ignoreCase = true)) {
+            return DEFAULT_CATEGORY
+        }
+        val existingInAll = getCategories().firstOrNull { it.equals(clean, ignoreCase = true) }
+        if (existingInAll != null) return existingInAll
+
+        if (!customCategories.any { it.equals(clean, ignoreCase = true) }) {
+            customCategories.add(clean)
+            saveCategoriesToDiskNow()
+        }
+        return clean
+    }
+
+    fun addMusicLink(rawUrl: String, customTitle: String, rawCategory: String): NhacOnlineItem? {
+        val cleanUrl = rawUrl.trim()
+        if (cleanUrl.isEmpty()) {
+            onStatusMessage("⚠️ Vui lòng nhập link nhạc online")
+            return null
+        }
+
+        val resolvedCategory = ensureCategory(rawCategory)
+        val resolvedTitle = formatCapitalized(customTitle)
+            .ifEmpty { extractTitleFromUrl(cleanUrl) }
+            .ifEmpty { "Bài nhạc ${items.size + 1}" }
+
+        val nowMs = System.currentTimeMillis()
+        val entry = NhacOnlineItem(
+            id = "onl_${nowMs}_${(1000..9999).random()}",
+            title = resolvedTitle,
+            url = cleanUrl,
+            category = resolvedCategory,
+            source = "custom_stream"
+        )
+
+        items.add(entry)
+        selectedItemIds.add(entry.id)
+        saveStreamsToDiskNow()
+        notifyState()
+        onStatusMessage("✅ Đã thêm \"$resolvedTitle\" vào mục $resolvedCategory")
+        return entry
+    }
+
+    fun updateItem(
+        itemId: String,
+        newTitle: String,
+        newUrl: String,
+        newCategory: String? = null,
+        roomRef: DatabaseReference? = null
+    ): Boolean {
+        val targetId = itemId.trim()
+        val idx = items.indexOfFirst { it.id == targetId }
+        if (idx == -1) {
+            onStatusMessage("⚠️ Không tìm thấy bài cần sửa")
+            return false
+        }
+
+        val cleanUrl = newUrl.trim()
+        if (cleanUrl.isEmpty()) {
+            onStatusMessage("⚠️ Link bài hát không được để trống")
+            return false
+        }
+
+        val current = items[idx]
+        val cleanTitle = newTitle.replace(Regex("\\s+"), " ").trim()
+        val resolvedTitle = cleanTitle
+            .ifEmpty { extractTitleFromUrl(cleanUrl) }
+            .ifEmpty { current.title }
+        val resolvedCategory = if (newCategory.isNullOrBlank()) current.category else ensureCategory(newCategory)
+
+        val updated = current.copy(
+            title = resolvedTitle,
+            url = cleanUrl,
+            category = resolvedCategory
+        )
+        items[idx] = updated
+
+        saveStreamsToDiskNow()
+        notifyState()
+
+        val activeRoomRef = roomRef ?: attachedRoomRef
+        if (activeRoomRef != null) {
+            activeRoomRef.child("onlineSongs").child(updated.id).updateChildren(
+                mapOf<String, Any>(
+                    "title" to updated.title,
+                    "name" to updated.title,
+                    "rawTitle" to updated.title,
+                    "url" to updated.url,
+                    "category" to updated.category,
+                    "group" to updated.category
+                )
+            )
+        }
+
+        onStatusMessage("✏️ Đã cập nhật \"$resolvedTitle\"")
+        return true
+    }
+
+    fun removeItem(itemId: String, roomRef: DatabaseReference? = null): Boolean {
+        val targetId = itemId.trim()
+        if (targetId.isEmpty()) {
+            onStatusMessage("⚠️ Không xác định được bài cần xóa")
+            return false
+        }
+
+        val targetItem = items.firstOrNull { it.id.trim() == targetId }
+        if (targetItem == null) {
+            onStatusMessage("⚠️ Không tìm thấy bài trong danh sách nhạc online")
+            return false
+        }
+
+        val realId = targetItem.id
+        selectedItemIds.removeAll { id -> id == realId || id == targetId }
+        val removed = items.removeAll { item -> item.id == realId || item.id == targetId }
+        if (!removed) {
+            onStatusMessage("⚠️ Không xóa được bài khỏi danh sách")
+            return false
+        }
+
+        saveStreamsToDiskNow()
+
+        val activeRoomRef = roomRef ?: attachedRoomRef
+        if (activeRoomRef != null) {
+            activeRoomRef.child("onlineSongs").child(realId).removeValue()
+        }
+
+        notifyState()
+        onStatusMessage("🗑 Đã xóa \"${targetItem.title}\" khỏi danh sách nhạc online")
+        return true
+    }
+
+    fun syncToFirebase(
+        roomRef: DatabaseReference?,
+        onlyChecked: Boolean = false,
+        fallbackList: List<NhacOnlineItem> = getFilteredItems()
+    ) {
+        attachedRoomRef = roomRef ?: attachedRoomRef
+        val ref = roomRef ?: return
+        val listToSync = if (onlyChecked) {
+            items.filter { selectedItemIds.contains(it.id) }
+        } else {
+            if (selectedItemIds.isNotEmpty()) {
+                items.filter { selectedItemIds.contains(it.id) }
+            } else {
+                fallbackList
+            }
+        }
+
+        val mapPayload = LinkedHashMap<String, Any>()
+        listToSync.forEachIndexed { idx, item ->
+            val numberedTitle = "${idx + 1}. ${item.title}"
+            mapPayload[item.id] = mapOf<String, Any>(
+                "id" to item.id,
+                "index" to idx,
+                "number" to (idx + 1),
+                "order" to (idx + 1),
+                "title" to numberedTitle,
+                "name" to numberedTitle,
+                "rawTitle" to item.title,
+                "url" to item.url,
+                "category" to item.category,
+                "group" to item.category,
+                "type" to "online_music",
+                "mediaType" to "audio"
+            )
+        }
+
+        ref.child("onlineSongs")
+            .setValue(mapPayload)
+            .addOnSuccessListener {
+                if (onlyChecked) {
+                    onStatusMessage("✅ Đã gửi ${listToSync.size} bài nhạc online xuống Remote")
+                }
+            }
+            .addOnFailureListener { err ->
+                onStatusMessage("⚠️ Lỗi đồng bộ Remote: ${err.message ?: "Không rõ"}")
+            }
+    }
+
+    fun notifyState() {
+        val cats = getCategories()
+        if (!selectedCategory.equals(CATEGORY_ALL, ignoreCase = true) &&
+            cats.none { it.equals(selectedCategory, ignoreCase = true) }
+        ) {
+            selectedCategory = CATEGORY_ALL
+        }
+        val visible = getFilteredItems(category = selectedCategory)
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            onStateChanged(visible, cats, selectedCategory)
+        } else {
+            mainHandler.post {
+                onStateChanged(visible, cats, selectedCategory)
+            }
+        }
+    }
+
+    private fun loadStreamsFromDisk() {
+        items.clear()
+        if (!streamsFile.exists()) return
+        try {
+            val raw = streamsFile.readText(Charsets.UTF_8).trim()
+            if (raw.isEmpty()) return
+            val arr = JSONArray(raw)
+            for (i in 0 until arr.length()) {
+                val obj = arr.optJSONObject(i) ?: continue
+                val url = obj.optString("url", "").trim()
+                if (url.isEmpty()) continue
+                val title = obj.optString("title", "").trim().ifEmpty { "Bài nhạc ${i + 1}" }
+                val cat = obj.optString("category", DEFAULT_CATEGORY).trim().ifEmpty { DEFAULT_CATEGORY }
+                val id = obj.optString("id", "").trim().ifEmpty { "onl_saved_$i" }
+                val src = obj.optString("source", "custom_stream").trim().ifEmpty { "custom_stream" }
+                items.add(NhacOnlineItem(id = id, title = title, url = url, category = cat, source = src))
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun saveStreamsToDiskNow() {
+        try {
+            val arr = JSONArray()
+            items.forEach { item ->
+                arr.put(
+                    JSONObject().apply {
+                        put("id", item.id)
+                        put("title", item.title)
+                        put("url", item.url)
+                        put("category", item.category)
+                        put("source", item.source)
+                    }
+                )
+            }
+            val tmpFile = File(streamsFile.parentFile, "nhac_online_danh_sach.json.tmp")
+            tmpFile.writeText(arr.toString(), Charsets.UTF_8)
+            if (streamsFile.exists()) {
+                streamsFile.delete()
+            }
+            tmpFile.renameTo(streamsFile)
+        } catch (_: Exception) {}
+    }
+
+    private fun loadCategoriesFromDisk() {
+        customCategories.clear()
+        if (!categoriesFile.exists()) return
+        try {
+            val raw = categoriesFile.readText(Charsets.UTF_8).trim()
+            if (raw.isEmpty()) return
+            val arr = JSONArray(raw)
+            for (i in 0 until arr.length()) {
+                val name = formatCapitalized(arr.optString(i, ""))
+                if (name.isNotEmpty() && !name.equals(CATEGORY_ALL, ignoreCase = true) &&
+                    !customCategories.any { it.equals(name, ignoreCase = true) }
+                ) {
+                    customCategories.add(name)
+                }
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun saveCategoriesToDiskNow() {
+        try {
+            val arr = JSONArray()
+            customCategories.forEach { arr.put(it) }
+            val tmpFile = File(categoriesFile.parentFile, "nhac_online_the_loai.json.tmp")
+            tmpFile.writeText(arr.toString(), Charsets.UTF_8)
+            if (categoriesFile.exists()) {
+                categoriesFile.delete()
+            }
+            tmpFile.renameTo(categoriesFile)
+        } catch (_: Exception) {}
+    }
+
+    private fun formatCapitalized(raw: String): String {
+        val s = raw.replace(Regex("\\s+"), " ").trim()
+        if (s.isEmpty()) return ""
+        return s.replaceFirstChar { ch ->
+            if (ch.isLowerCase()) ch.titlecase(Locale.getDefault()) else ch.toString()
+        }
+    }
+
+    private fun extractTitleFromUrl(rawUrl: String): String {
+        return try {
+            val uri = Uri.parse(rawUrl.trim())
+            for (key in listOf("title", "name", "song", "track")) {
+                val v = uri.getQueryParameter(key)
+                if (!v.isNullOrBlank()) {
+                    val decoded = URLDecoder.decode(v, "UTF-8").replace(Regex("[_-]+"), " ").trim()
+                    if (decoded.isNotEmpty()) return formatCapitalized(decoded)
+                }
+            }
+            val last = URLDecoder.decode(uri.lastPathSegment.orEmpty(), "UTF-8")
+            val noExt = last.replace(
+                Regex("\\.(mp3|m4a|aac|flac|wav|ogg|mp4|mkv|m3u8)(\\?.*)?$", RegexOption.IGNORE_CASE),
+                ""
+            ).replace(Regex("[_-]+"), " ").trim()
+            if (noExt.isNotEmpty() && !noExt.matches(Regex("^\\d+$"))) formatCapitalized(noExt) else ""
+        } catch (_: Exception) {
+            ""
+        }
+    }
+}
