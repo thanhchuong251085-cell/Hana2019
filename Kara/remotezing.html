@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Remote Zing Online - 100 Bài & Tìm Kiếm</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f131a;
+      color: #f1f5f9;
+      padding: 14px;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .tag {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #1b2638;
+      color: #38bdf8;
+      border: 1px solid #2c3e58;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #171d27;
+      border: 1px solid #273142;
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    input[type="text"] {
+      flex: 1 1 240px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #354359;
+      background: #0b0e14;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
+    }
+    input[type="text"]:focus {
+      border-color: #38bdf8;
+    }
+    button {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #354359;
+      background: #222b3a;
+      color: #f8fafc;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #2d384b;
+    }
+    button.primary {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #fff;
+      font-weight: bold;
+    }
+    button.primary:hover {
+      background: #0369a1;
+    }
+    .info-bar {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+    .notice {
+      font-size: 12px;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: none;
+    }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #171d27;
+      border: 1px solid #273142;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sub {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .empty {
+      text-align: center;
+      padding: 26px;
+      border-radius: 10px;
+      border: 1px dashed #334155;
+      color: #94a3b8;
+      background: #171d27;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h2 style="margin:0; font-size:18px;">Remote Zing Online</h2>
+      <span class="tag" id="modeTag">Chế độ: Online</span>
+    </div>
+
+    <div class="toolbar">
+      <input id="searchInput" type="text" placeholder="Nhập tên bài hát hoặc ca sĩ để tìm online..." autocomplete="off" />
+      <button id="searchBtn" class="primary" type="button">Tìm kiếm</button>
+      <button id="reload100Btn" type="button">Tải lại 100 bài mới</button>
+      <button id="fallbackBtn" type="button">Dùng mẫu dự phòng</button>
+    </div>
+
+    <div id="noticeBox" class="notice"></div>
+
+    <div class="info-bar">
+      <span id="statusText">Đang khởi tạo...</span>
+      <span id="lastActionText">Chưa gửi lệnh phát</span>
+    </div>
+
+    <div id="listContainer" class="list"></div>
+  </div>
+
+  <script>
+    // Điền URL endpoint trung gian của bạn (ví dụ Cloudflare Worker):
+    // Kỳ vọng trả về JSON dạng mảng các bài: [{ id, title, artist, streamUrl, pageUrl }]
+    const CONFIG = {
+      suggestUrl: "", // Ví dụ: "https://worker-cua-ban.workers.dev/zing/top100"
+      searchUrl: "",  // Ví dụ: "https://worker-cua-ban.workers.dev/zing/search?q="
+      resolveStreamUrl: "", // Ví dụ: "https://worker-cua-ban.workers.dev/zing/stream?id="
+      maxItems: 100
+    };
+
+    const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("zing_online_remote") : null;
+
+    const backupTracks = Array.from({ length: 100 }, (_, i) => ({
+      id: "SAMPLE_" + (i + 1),
+      title: "Bài Mẫu Dự Phòng #" + (i + 1),
+      artist: "Nghệ Sĩ " + ((i % 8) + 1),
+      streamUrl: "",
+      pageUrl: ""
+    }));
+
+    let currentList = [];
+    let isSearchMode = false;
+
+    function showNotice(msg) {
+      const box = document.getElementById("noticeBox");
+      if (!msg) {
+        box.style.display = "none";
+        box.textContent = "";
+      } else {
+        box.style.display = "block";
+        box.textContent = msg;
+      }
+    }
+
+    function setModeLabel(text) {
+      document.getElementById("modeTag").textContent = "Chế độ: " + text;
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function normalizeTracks(raw) {
+      const list = Array.isArray(raw) ? raw : (Array.isArray(raw?.data) ? raw.data : []);
+      return list.map((item, idx) => ({
+        id: String(item.id || item.encodeId || ("track_" + idx)),
+        title: String(item.title || item.name || ("Bài hát #" + (idx + 1))),
+        artist: String(item.artist || item.artistsNames || "Không rõ ca sĩ"),
+        streamUrl: String(item.streamUrl || item.url || ""),
+        pageUrl: String(item.pageUrl || item.link || "")
+      }));
+    }
+
+    async function loadOnline100() {
+      isSearchMode = false;
+      document.getElementById("statusText").textContent = "Đang tải 100 bài online...";
+
+      if (!CONFIG.suggestUrl) {
+        setModeLabel("Chưa cấu hình API online");
+        showNotice("Chưa cấu hình CONFIG.suggestUrl. Bạn có thể nối endpoint trung gian (như Cloudflare Worker) để lấy 100 bài online thật, hoặc bấm 'Dùng mẫu dự phòng' để test giao diện.");
+        currentList = [];
+        renderList();
+        return;
+      }
+
+      try {
+        showNotice("");
+        const res = await fetch(CONFIG.suggestUrl, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        currentList = shuffleArray(normalizeTracks(data)).slice(0, CONFIG.maxItems);
+        setModeLabel("Online (100 bài)");
+        document.getElementById("statusText").textContent = "Đã tải " + currentList.length + " bài online mới nhất.";
+        renderList();
+      } catch (err) {
+        setModeLabel("Lỗi tải online");
+        showNotice("Không tải được danh sách online (" + err.message + "). Có thể do chưa mở endpoint hoặc bị chặn CORS/mạng.");
+        currentList = [];
+        renderList();
+      }
+    }
+
+    async function searchOnline() {
+      const q = document.getElementById("searchInput").value.trim();
+      if (!q) {
+        return loadOnline100();
+      }
+
+      isSearchMode = true;
+      document.getElementById("statusText").textContent = 'Đang tìm "' + q + '" trên nguồn online...';
+
+      if (!CONFIG.searchUrl) {
+        setModeLabel("Chưa cấu hình tìm kiếm online");
+        showNotice("Chưa cấu hình CONFIG.searchUrl để tìm kiếm trực tiếp trên nguồn online.");
+        currentList = [];
+        renderList();
+        return;
+      }
+
+      try {
+        showNotice("");
+        const url = CONFIG.searchUrl + encodeURIComponent(q);
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        currentList = normalizeTracks(data).slice(0, CONFIG.maxItems);
+        setModeLabel("Tìm kiếm online");
+        document.getElementById("statusText").textContent = 'Tìm thấy ' + currentList.length + ' kết quả cho "' + q + '".';
+        renderList();
+      } catch (err) {
+        setModeLabel("Lỗi tìm kiếm");
+        showNotice("Tìm kiếm online gặp lỗi: " + err.message);
+        currentList = [];
+        renderList();
+      }
+    }
+
+    async function handlePlay(track) {
+      let playableTrack = Object.assign({}, track);
+
+      // Nếu có cấu hình endpoint lấy link luồng tươi theo ID lúc bấm phát
+      if (CONFIG.resolveStreamUrl && playableTrack.id) {
+        document.getElementById("lastActionText").textContent = "Đang xin link luồng mới cho: " + playableTrack.title + "...";
+        try {
+          const res = await fetch(CONFIG.resolveStreamUrl + encodeURIComponent(playableTrack.id), { cache: "no-store" });
+          if (res.ok) {
+            const info = await res.json();
+            if (info && info.streamUrl) {
+              playableTrack.streamUrl = info.streamUrl;
+            }
+          }
+        } catch (e) {
+          // Giữ nguyên streamUrl cũ nếu có
+        }
+      }
+
+      const payload = {
+        type: "PLAY_TRACK",
+        source: "zing_online_remote",
+        track: playableTrack,
+        sentAt: Date.now()
+      };
+
+      if (channel) channel.postMessage(payload);
+      if (window.parent && window.parent !== window) window.parent.postMessage(payload, "*");
+      if (window.opener && !window.opener.closed) window.opener.postMessage(payload, "*");
+
+      document.getElementById("lastActionText").textContent =
+        "Đã gửi: " + playableTrack.title + (playableTrack.streamUrl ? " (có stream)" : " (chưa có stream)");
+    }
+
+    function renderList() {
+      const box = document.getElementById("listContainer");
+      box.innerHTML = "";
+
+      if (!currentList.length) {
+        box.innerHTML = '<div class="empty">Chưa có bài hát nào để hiển thị.</div>';
+        return;
+      }
+
+      currentList.forEach((track, index) => {
+        const row = document.createElement("div");
+        row.className = "row";
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+
+        const title = document.createElement("div");
+        title.className = "title";
+        title.textContent = (index + 1) + ". " + track.title;
+
+        const sub = document.createElement("div");
+        sub.className = "sub";
+        sub.textContent = track.artist + " • ID: " + track.id + (track.streamUrl ? " • Có link stream" : " • Chờ cấp stream khi phát");
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "primary";
+        btn.textContent = "Phát";
+        btn.addEventListener("click", () => handlePlay(track));
+
+        meta.appendChild(title);
+        meta.appendChild(sub);
+        row.appendChild(meta);
+        row.appendChild(btn);
+        box.appendChild(row);
+      });
+    }
+
+    document.getElementById("searchBtn").addEventListener("click", searchOnline);
+    document.getElementById("searchInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") searchOnline();
+    });
+    document.getElementById("reload100Btn").addEventListener("click", loadOnline100);
+    document.getElementById("fallbackBtn").addEventListener("click", () => {
+      isSearchMode = false;
+      currentList = shuffleArray(backupTracks).slice(0, CONFIG.maxItems);
+      setModeLabel("Mẫu dự phòng");
+      showNotice("Đang hiển thị 100 bài mẫu dự phòng để test giao diện/lệnh phát.");
+      document.getElementById("statusText").textContent = "Đang dùng 100 bài mẫu dự phòng.";
+      renderList();
+    });
+
+    loadOnline100();
+  </script>
+</body>
+</html>
