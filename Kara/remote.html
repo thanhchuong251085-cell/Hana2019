@@ -31,6 +31,16 @@
       --primary-hover: #005b50;
     }
 
+    body.source-online-music {
+      --primary-color: #d4a000;
+      --primary-hover: #b38600;
+    }
+
+    body.source-zing-mp3 {
+      --primary-color: #16a085;
+      --primary-hover: #117a65;
+    }
+
     body {
       font-family: sans-serif;
       background: #f7f7f7;
@@ -78,6 +88,10 @@
       text-align: center;
       margin-bottom: 20px;
     }
+
+    body.source-online-music h1 {
+      color: #b88600;
+    }
     
     h2 {
         font-size: 20px;
@@ -98,6 +112,104 @@
         padding: 12px;
         margin-top: 10px;
         display: none; 
+    }
+
+    /* Thanh thêm link/ID vào Danh sách yêu thích ngay dưới ô tìm kiếm */
+    #favoriteInputBox {
+        display: none;
+        gap: 10px;
+        margin-bottom: 12px;
+        align-items: stretch;
+    }
+    #favoriteInputBox.active {
+        display: flex;
+    }
+    #favoriteLinkInput {
+        flex: 1;
+        padding: 14px;
+        font-size: 18px;
+        box-sizing: border-box;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        margin-bottom: 0;
+        background: #fff;
+    }
+    #favoriteAddBtn {
+        flex-shrink: 0;
+        padding: 14px 20px;
+        font-size: 18px;
+        font-weight: bold;
+        background: #e91e63;
+        color: #fff;
+        margin-right: 0;
+        border-radius: 6px;
+        white-space: nowrap;
+    }
+    #favoriteAddBtn:active {
+        background: #c2185b;
+    }
+
+    /* Thanh thêm link cho Nhạc online (màu vàng, đồng bộ style ô nhập + nút Thêm) */
+    #onlineMusicInputBox {
+        display: none;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 12px;
+        padding: 10px;
+        background: #fffdf2;
+        border: 1px solid #f1c40f;
+        border-radius: 8px;
+        box-sizing: border-box;
+    }
+    #onlineMusicInputBox.active {
+        display: flex;
+    }
+    .online-music-row {
+        display: flex;
+        gap: 10px;
+        align-items: stretch;
+    }
+    #onlineMusicLinkInput {
+        flex: 1;
+        padding: 14px;
+        font-size: 18px;
+        box-sizing: border-box;
+        border: 1px solid #e6b800;
+        border-radius: 6px;
+        margin-bottom: 0;
+        background: #fff;
+        color: #111;
+    }
+    #onlineMusicAddBtn {
+        flex-shrink: 0;
+        padding: 14px 20px;
+        font-size: 18px;
+        font-weight: bold;
+        background: #f1c40f;
+        color: #111111;
+        border: 1px solid #d4a000;
+        margin-right: 0;
+        border-radius: 6px;
+        white-space: nowrap;
+    }
+    #onlineMusicAddBtn:active {
+        background: #e0b200;
+    }
+    .online-music-meta-row {
+        display: flex;
+        gap: 8px;
+        align-items: stretch;
+    }
+    #onlineMusicTitleInput, #onlineMusicCategoryInput {
+        flex: 1;
+        padding: 10px 12px;
+        font-size: 15px;
+        box-sizing: border-box;
+        border: 1px solid #e6b800;
+        border-radius: 6px;
+        background: #fff;
+        color: #222;
+        min-width: 0;
     }
     
     .search-box {
@@ -212,6 +324,16 @@
     .btn-source-tv {
         background: #00796b;
     }
+    .btn-source-online-music {
+        background: #f1c40f;
+        color: #111111;
+        border: 2px solid #d4a000;
+    }
+    .btn-source-zing-mp3 {
+        background: #16a085;
+        color: #ffffff;
+        border: 2px solid #117a65;
+    }
     .btn-source-close {
         background: #888888;
     }
@@ -257,6 +379,11 @@
       background: var(--primary-color);
       color: #fff;
     }
+    body.source-online-music .mode-tab.active {
+      background: #f1c40f;
+      color: #111111;
+      border: 2px solid #d4a000;
+    }
     .mode-panel {
       display: none;
     }
@@ -298,8 +425,17 @@
       cursor: pointer;
       margin: 0;
     }
+    .sc-genre-chip.fav-chip {
+      background: #fff0f5;
+      border-color: #f48fb1;
+      color: #ad1457;
+      font-weight: bold;
+    }
+    .sc-genre-chip.fav-chip input[type="checkbox"] {
+      accent-color: #e91e63;
+    }
 
-    /* --- Dải nút lọc danh mục ngang tự động theo link IPTV --- */
+    /* --- Dải nút lọc danh mục ngang tự động theo link IPTV & Nhạc online --- */
     .tv-category-bar {
       display: none;
       gap: 8px;
@@ -331,8 +467,18 @@
       color: #ffffff;
       border-color: #00796b;
     }
+    body.source-online-music .tv-cat-btn {
+      border-color: #e6b800;
+      color: #5c4300;
+      background: #fffdf2;
+    }
+    body.source-online-music .tv-cat-btn.active {
+      background: #f1c40f;
+      color: #111111;
+      border-color: #d4a000;
+    }
 
-    /* --- Danh sách kênh Tivi online (logo sáng sủa, không bọc nền đen) --- */
+    /* --- Danh sách kênh Tivi online --- */
     .tv-channel-item {
       display: flex;
       align-items: center;
@@ -416,6 +562,10 @@
       box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
     }
 
+    body.source-online-music .bottom-control-bar {
+      background: #e0a800;
+    }
+
     .bottom-btn {
       width: 50px;
       height: 50px;
@@ -469,12 +619,25 @@
       font-weight: bold;
     }
 
+    .live-tag {
+      display: inline-block;
+      background: #e53935;
+      color: #fff;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
     .action-buttons-row {
       display: flex;
       gap: 5px; 
       flex-wrap: nowrap; 
       margin-top: 5px;
       overflow-x: auto; 
+      align-items: center;
     }
 
     .btn-action {
@@ -490,6 +653,22 @@
     }
     .btn-playnow {
         background: #007bff !important;
+    }
+
+    /* Nút Trái tim cạnh Play Now (mặc định xám/trắng nhạt, bấm chọn đổi sang đỏ) */
+    .btn-heart {
+        background: #eceff1 !important;
+        color: #607d8b !important;
+        border: 1px solid #cfd8dc !important;
+        padding: 8px 11px !important;
+        font-size: 15px !important;
+        line-height: 1 !important;
+    }
+    .btn-heart.is-favorited {
+        background: #ffe5ec !important;
+        color: #e53935 !important;
+        border: 1px solid #ff8fa3 !important;
+        box-shadow: 0 1px 3px rgba(229, 57, 53, 0.25);
     }
 
     #loadMoreBtn {
@@ -579,6 +758,38 @@
           padding: 10px;
           margin-bottom: 0;
       }
+      #favoriteInputBox.active {
+          flex-direction: row;
+          gap: 8px;
+      }
+      #favoriteLinkInput {
+          padding: 10px 12px;
+          font-size: 15px;
+      }
+      #favoriteAddBtn {
+          padding: 10px 14px;
+          font-size: 15px;
+      }
+      .online-music-row {
+          flex-direction: row;
+          gap: 8px;
+      }
+      #onlineMusicLinkInput {
+          padding: 10px 12px;
+          font-size: 15px;
+      }
+      #onlineMusicAddBtn {
+          padding: 10px 14px;
+          font-size: 15px;
+      }
+      .online-music-meta-row {
+          flex-direction: column;
+          gap: 6px;
+      }
+      #onlineMusicTitleInput, #onlineMusicCategoryInput {
+          padding: 9px 10px;
+          font-size: 14px;
+      }
       #searchInput, #playlistLinkInput {
         padding: 12px;
         font-size: 18px;
@@ -612,6 +823,10 @@
           padding: 5px 6px !important;
           font-size: 11px !important;
       }
+      .btn-heart {
+          padding: 5px 7px !important;
+          font-size: 12px !important;
+      }
       .bottom-btn {
         width: 44px;
         height: 44px;
@@ -635,7 +850,7 @@
     </button>
   </div>
 
-  <!-- Modal Chọn Nguồn Tìm Kiếm (YouTube / SoundCloud / Tivi online) -->
+  <!-- Modal Chọn Nguồn Tìm Kiếm (YouTube / SoundCloud / Tivi online / Nhạc online / MP3 Zing) -->
   <div id="sourceModal" onclick="if(event.target===this) toggleSourceModal()">
     <div class="modal-content">
       <h3 style="margin: 0 0 8px 0; color: #222; text-align: center;">Chọn nguồn tìm kiếm</h3>
@@ -647,6 +862,12 @@
       </button>
       <button type="button" class="source-choice-btn btn-source-tv" onclick="selectMusicSource('tv')">
         📺 Tivi online
+      </button>
+      <button type="button" class="source-choice-btn btn-source-online-music" onclick="selectMusicSource('online_music')">
+        🎶 Nhạc online
+      </button>
+      <button type="button" class="source-choice-btn btn-source-zing-mp3" onclick="selectMusicSource('zing_mp3')">
+        🎵 MP3 Zing
       </button>
       <button type="button" class="source-choice-btn btn-source-close" onclick="toggleSourceModal()">
         Đóng
@@ -673,13 +894,13 @@
   <h2>DANH SÁCH CHỜ</h2>
   <ul id="playlist" style="list-style: none; padding: 0;"></ul>
 
-  <!-- Thanh chuyển đổi giữa chế độ Online (YouTube/SoundCloud/Tivi online) và Offline (Nhạc trong máy) -->
+  <!-- Thanh chuyển đổi giữa chế độ Online và Offline (Nhạc trong máy) -->
   <div class="mode-tab-bar">
     <button id="onlineTabBtn" class="mode-tab active" onclick="switchMode('online')">▶ YouTube Online</button>
     <button id="offlineTabBtn" class="mode-tab" onclick="switchMode('offline')">📂 Nhạc Offline</button>
   </div>
 
-  <!-- PANEL ONLINE (YOUTUBE / SOUNDCLOUD / TIVI ONLINE) -->
+  <!-- PANEL ONLINE (YOUTUBE / SOUNDCLOUD / TIVI ONLINE / NHẠC ONLINE / MP3 ZING) -->
   <div id="panel-online" class="mode-panel active">
     <h1 id="mainSourceTitle">YouTube Jukebox</h1>
 
@@ -687,14 +908,22 @@
     <div id="youtubeOptionsBox" style="margin-bottom: 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
       <input type="checkbox" id="karaokeCheckbox" checked="" style="transform: scale(1.5); width: 15px; height: 15px;">
       <label for="karaokeCheckbox" class="checkbox-label">🎤 Tìm Karaoke</label>
-      <input type="checkbox" id="suggestionCheckbox" style="transform: scale(1.5); width: 15px; height: 15px; margin-left: 20px;">
+      <input type="checkbox" id="suggestionCheckbox" style="transform: scale(1.5); width: 15px; height: 15px; margin-left: 16px;">
       <label for="suggestionCheckbox" class="checkbox-label">💡 Đề xuất</label>
-      <input type="checkbox" id="playlistCheckbox" style="transform: scale(1.5); width: 15px; height: 15px; margin-left: 20px;">
+      <input type="checkbox" id="playlistCheckbox" style="transform: scale(1.5); width: 15px; height: 15px; margin-left: 16px;">
       <label for="playlistCheckbox" class="checkbox-label">📃 Playlist</label>
+      <input type="checkbox" id="livestreamCheckbox" style="transform: scale(1.5); width: 15px; height: 15px; margin-left: 16px;">
+      <label for="livestreamCheckbox" class="checkbox-label">🔴 Livestream</label>
+      <input type="checkbox" id="favoriteCheckbox" style="transform: scale(1.5); width: 15px; height: 15px; margin-left: 16px;">
+      <label for="favoriteCheckbox" class="checkbox-label">❤️ Favorite</label>
     </div>
 
-    <!-- Khung chọn thể loại dạng scroll view cho SoundCloud (tích chọn nhiều để trộn tổng hợp) -->
+    <!-- Khung chọn thể loại + Yêu thích dạng scroll view cho SoundCloud -->
     <div id="soundcloudOptionsBox" class="sc-genre-scroll" style="display: none;">
+      <label class="sc-genre-chip fav-chip">
+        <input type="checkbox" id="scFavoriteCheckbox" onchange="onSoundCloudFavoriteToggle()">
+        <span>❤️ Yêu thích</span>
+      </label>
       <label class="sc-genre-chip">
         <input type="checkbox" class="sc-genre-cb" value="bolero" onchange="onSoundCloudGenreChange()">
         <span>Bolero</span>
@@ -727,7 +956,32 @@
       <button onclick="newSearch()">Tìm kiếm</button>
     </div>
 
-    <!-- Dải nút lọc nhóm ngang tự động sinh theo danh sách kênh IPTV -->
+    <!-- Ô nhập link nhạc online + nút Thêm (hiển thị khi chọn nguồn Nhạc online màu vàng) -->
+    <div id="onlineMusicInputBox">
+      <div class="online-music-row">
+        <input type="text" id="onlineMusicLinkInput" placeholder="Dán link nhạc online (mp3, m4a, m3u8, stream...)">
+        <button type="button" id="onlineMusicAddBtn" onclick="addOnlineMusicFromInput()">➕ Thêm</button>
+      </div>
+      <div class="online-music-meta-row">
+        <input type="text" id="onlineMusicTitleInput" placeholder="Tên bài hát (tùy chọn)">
+        <input type="text" id="onlineMusicCategoryInput" list="onlineMusicCategoryDatalist" placeholder="Thể loại (mặc định: Nhạc trẻ)">
+        <datalist id="onlineMusicCategoryDatalist">
+          <option value="Nhạc trẻ"></option>
+          <option value="Nhạc trữ tình"></option>
+          <option value="Nhạc quốc tế"></option>
+          <option value="Hòa tấu không lời"></option>
+          <option value="Tình khúc phòng trà"></option>
+        </datalist>
+      </div>
+    </div>
+
+    <!-- Ô nhập link/ID + nút Thêm cho Danh sách yêu thích (nằm ngay dưới ô tìm kiếm) -->
+    <div id="favoriteInputBox">
+      <input type="text" id="favoriteLinkInput" placeholder="Dán link hoặc ID YouTube yêu thích...">
+      <button type="button" id="favoriteAddBtn" onclick="addFavoriteFromInput()">➕ Thêm</button>
+    </div>
+
+    <!-- Dải nút lọc danh mục ngang tự động sinh theo link IPTV / Nhạc online -->
     <div id="tvCategoryBar" class="tv-category-bar"></div>
 
     <div id="searchResults"></div>
@@ -770,13 +1024,30 @@
     
     const YOUTUBE_API_KEY = 'AIzaSyBu2W83cmzz5vhpWQsLvPzWA3F62y-5i-4'; 
     const SOUNDCLOUD_WORKER_URL = 'https://soundcloud.thanhchuong251085.workers.dev/?q=';
+    const ZING_WORKER_BASE = 'https://mp3zing.thanhchuong251085.workers.dev';
+    const ZING_TOP100_URL = () => `${ZING_WORKER_BASE}/zing/top100?limit=100&_t=${Date.now()}`;
+    const ZING_SEARCH_URL = (q) => `${ZING_WORKER_BASE}/zing/search?q=${encodeURIComponent(q)}&_t=${Date.now()}`;
     const RESULTS_PER_PAGE = 50;
     const ONE_MONTH_MS = 30 * 24 * 60 * 60 * 1000; 
-    const SUGGESTIONS_PER_LOAD = 100; 
+    const SUGGESTIONS_PER_LOAD = 50;
+    const LIVESTREAM_MAX_ITEMS = 100;
+
+    const LIVESTREAM_PRIORITY_QUERIES = [
+      'giong ca de doi truc tiep',
+      'Quang Lap truc tiep'
+    ];
+    const LIVESTREAM_GENRE_QUERIES = [
+      'nhac tru tinh truc tiep',
+      'bolero truc tiep',
+      'nhac tre truc tiep',
+      'remix truc tiep',
+      'karaoke truc tiep',
+      'livestream nhac song'
+    ];
     
     const ADMIN_ROOM_CODE = '99999'; 
     
-    let currentMusicSource = 'youtube'; // 'youtube' | 'soundcloud' | 'tv'
+    let currentMusicSource = 'youtube'; // 'youtube' | 'soundcloud' | 'tv' | 'online_music' | 'zing_mp3'
     let currentRoom = null;
     let currentPlaylistId = null;
     let nextPageToken = null; 
@@ -785,26 +1056,681 @@
     let playlistCache = []; 
     let allSuggestionsCache = []; 
     let suggestionStartIndex = 0; 
+    let liveFeedCache = [];
+    let liveFeedStartIndex = 0;
     let isPlayingState = true; 
 
-    // Cache cho SoundCloud
     let scSuggestionCache = [];
     let scSuggestionStartIndex = 0;
     let scCurrentTracksMap = {};
 
-    // Dữ liệu & listener cho Tivi online (IPTV)
+    let zingCurrentTracksMap = {};
+    const ZING_FAVORITES_LOCAL_KEY = 'zing_favorites_list_v1';
+    let zingFavoritesCache = [];
+
     let iptvChannelsList = [];
     let iptvChannelsRef = null;
     let iptvChannelsListener = null;
     let activePlayingChannelNumber = null;
     let selectedIptvCategory = 'ALL';
 
-    // Lưu trữ tạm danh sách nhạc offline để lấy tiêu đề chính xác, an toàn tuyệt đối với ký tự đặc biệt
+    let onlineMusicList = [];
+    let onlineMusicRef = null;
+    let onlineMusicListener = null;
+    let selectedOnlineMusicCategory = 'ALL';
+    let remoteOnlineSongsMap = {};
+
     let remoteLocalSongsMap = {};
 
-    // --- TÌM KIẾM BẰNG GIỌNG NÓI ---
+    // --- DANH SÁCH FAVORITE YOUTUBE (LƯU CỐ ĐỊNH TRÊN FIREBASE + LOCALSTORAGE) ---
+    const FAVORITES_LOCAL_KEY = 'youtube_favorites_list_v1';
+    let favoritesCache = [];
+    let favoritesDbRef = null;
+    let favoritesDbListener = null;
+
+    // --- DANH SÁCH YÊU THÍCH SOUNDCLOUD (LƯU CỐ ĐỊNH TRÊN FIREBASE + LOCALSTORAGE) ---
+    const SC_FAVORITES_LOCAL_KEY = 'soundcloud_favorites_list_v1';
+    let scFavoritesCache = [];
+    let scFavoritesDbRef = null;
+    let scFavoritesDbListener = null;
+    let scFavoriteTracksMap = {};
+
     let voiceRecognition = null;
     let isVoiceListening = false;
+
+    function getFavoritesDbRef() {
+      return db.ref('favorites');
+    }
+
+    function getScFavoritesDbRef() {
+      return db.ref('sc_favorites');
+    }
+
+    function hashStringKey(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = (h * 16777619) >>> 0;
+      }
+      return 'scfav_' + h.toString(36);
+    }
+
+    function normalizeSoundCloudUrl(rawUrl) {
+      if (!rawUrl) return '';
+      const trimmed = rawUrl.trim();
+      try {
+        const u = new URL(trimmed);
+        return (u.origin + u.pathname).replace(/\/+$/, '').toLowerCase();
+      } catch (e) {
+        return trimmed.split('?')[0].replace(/\/+$/, '').toLowerCase();
+      }
+    }
+
+    function makeSoundCloudFavId(url) {
+      return hashStringKey(normalizeSoundCloudUrl(url));
+    }
+
+    function loadZingFavoritesLocal() {
+      try {
+        const raw = localStorage.getItem(ZING_FAVORITES_LOCAL_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveZingFavoritesLocal(list) {
+      try {
+        localStorage.setItem(ZING_FAVORITES_LOCAL_KEY, JSON.stringify(list || []));
+      } catch (e) {}
+    }
+
+    function isZingFavorited(keyOrUrl) {
+      if (!keyOrUrl) return false;
+      if (zingFavoritesCache.length === 0) zingFavoritesCache = loadZingFavoritesLocal();
+      const k = String(keyOrUrl).trim().toLowerCase();
+      return zingFavoritesCache.some(it =>
+        String(it.id || '').toLowerCase() === k ||
+        String(it.url || '').toLowerCase() === k
+      );
+    }
+
+    function toggleZingHeartButton(btnEl, trackKey) {
+      const track = zingCurrentTracksMap[trackKey];
+      if (!track) return;
+      if (zingFavoritesCache.length === 0) zingFavoritesCache = loadZingFavoritesLocal();
+
+      const matchKey = (track.url || track.id || track.title).toLowerCase();
+      const exists = zingFavoritesCache.some(it =>
+        String(it.url || it.id || it.title || '').toLowerCase() === matchKey
+      );
+
+      if (exists) {
+        zingFavoritesCache = zingFavoritesCache.filter(it =>
+          String(it.url || it.id || it.title || '').toLowerCase() !== matchKey
+        );
+        saveZingFavoritesLocal(zingFavoritesCache);
+        if (btnEl) {
+          btnEl.classList.remove('is-favorited');
+          btnEl.textContent = '🤍';
+        }
+        showToast('🤍 Đã bỏ khỏi Yêu thích MP3 Zing');
+      } else {
+        zingFavoritesCache = [{ ...track, addedAt: Date.now() }, ...zingFavoritesCache];
+        saveZingFavoritesLocal(zingFavoritesCache);
+        if (btnEl) {
+          btnEl.classList.add('is-favorited');
+          btnEl.textContent = '❤️';
+        }
+        showToast(`❤️ Đã thêm "${track.title}" vào Yêu thích MP3 Zing`);
+      }
+    }
+
+    function isYoutubeFavorited(videoId) {
+      if (!videoId) return false;
+      if (favoritesCache.length === 0) favoritesCache = loadFavoritesLocal();
+      return favoritesCache.some(it => it.videoId === videoId);
+    }
+
+    function isSoundCloudFavorited(url) {
+      const norm = normalizeSoundCloudUrl(url);
+      if (!norm) return false;
+      if (scFavoritesCache.length === 0) scFavoritesCache = loadScFavoritesLocal();
+      return scFavoritesCache.some(it => normalizeSoundCloudUrl(it.url) === norm);
+    }
+
+    function extractYoutubeVideoId(raw) {
+      if (!raw) return null;
+      const text = raw.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(text)) return text;
+      const patterns = [
+        /[?&]v=([a-zA-Z0-9_-]{11})/,
+        /youtu\.be\/([a-zA-Z0-9_-]{11})/,
+        /\/embed\/([a-zA-Z0-9_-]{11})/,
+        /\/live\/([a-zA-Z0-9_-]{11})/,
+        /\/shorts\/([a-zA-Z0-9_-]{11})/
+      ];
+      for (const re of patterns) {
+        const m = text.match(re);
+        if (m && m[1]) return m[1];
+      }
+      return null;
+    }
+
+    function saveFavoritesLocal(list) {
+      try {
+        localStorage.setItem(FAVORITES_LOCAL_KEY, JSON.stringify(list || []));
+      } catch (e) {}
+    }
+
+    function loadFavoritesLocal() {
+      try {
+        const raw = localStorage.getItem(FAVORITES_LOCAL_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveScFavoritesLocal(list) {
+      try {
+        localStorage.setItem(SC_FAVORITES_LOCAL_KEY, JSON.stringify(list || []));
+      } catch (e) {}
+    }
+
+    function loadScFavoritesLocal() {
+      try {
+        const raw = localStorage.getItem(SC_FAVORITES_LOCAL_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function parseFavoritesSnapshot(val) {
+      const list = [];
+      if (val && typeof val === 'object') {
+        Object.keys(val).forEach((k) => {
+          const item = val[k];
+          if (!item || typeof item !== 'object') return;
+          const vid = (item.videoId || k || '').toString().trim();
+          if (!vid) return;
+          list.push({
+            videoId: vid,
+            title: (item.title || vid).toString().trim(),
+            isLive: Boolean(item.isLive),
+            addedAt: typeof item.addedAt === 'number' ? item.addedAt : 0
+          });
+        });
+      }
+      list.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+      return list;
+    }
+
+    function parseScFavoritesSnapshot(val) {
+      const list = [];
+      if (val && typeof val === 'object') {
+        Object.keys(val).forEach((k) => {
+          const item = val[k];
+          if (!item || typeof item !== 'object') return;
+          const urlVal = (item.url || '').toString().trim();
+          if (!urlVal) return;
+          list.push({
+            favId: (item.favId || k || makeSoundCloudFavId(urlVal)).toString().trim(),
+            url: urlVal,
+            title: (item.title || 'Bài hát SoundCloud').toString().trim(),
+            artist: (item.artist || '').toString().trim(),
+            thumbnail: (item.thumbnail || '').toString().trim(),
+            addedAt: typeof item.addedAt === 'number' ? item.addedAt : 0
+          });
+        });
+      }
+      list.sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+      return list;
+    }
+
+    function startFavoritesListener() {
+      if (favoritesCache.length === 0) {
+        favoritesCache = loadFavoritesLocal();
+      }
+      if (!favoritesDbRef || !favoritesDbListener) {
+        favoritesDbRef = getFavoritesDbRef();
+        favoritesDbListener = favoritesDbRef.on('value', (snapshot) => {
+          const rawVal = snapshot.val();
+          const parsed = parseFavoritesSnapshot(rawVal);
+          if (parsed.length > 0 || rawVal === null) {
+            favoritesCache = parsed;
+            saveFavoritesLocal(favoritesCache);
+          }
+          if (currentMusicSource === 'youtube' && document.getElementById('favoriteCheckbox')?.checked) {
+            renderFavoritesResults(document.getElementById('searchInput')?.value || '');
+          }
+        });
+      }
+
+      if (scFavoritesCache.length === 0) {
+        scFavoritesCache = loadScFavoritesLocal();
+      }
+      if (!scFavoritesDbRef || !scFavoritesDbListener) {
+        scFavoritesDbRef = getScFavoritesDbRef();
+        scFavoritesDbListener = scFavoritesDbRef.on('value', (snapshot) => {
+          const rawVal = snapshot.val();
+          const parsed = parseScFavoritesSnapshot(rawVal);
+          if (parsed.length > 0 || rawVal === null) {
+            scFavoritesCache = parsed;
+            saveScFavoritesLocal(scFavoritesCache);
+          }
+          if (currentMusicSource === 'soundcloud' && document.getElementById('scFavoriteCheckbox')?.checked) {
+            renderScFavoritesResults(document.getElementById('searchInput')?.value || '');
+          }
+        });
+      }
+    }
+
+    async function fetchYoutubeVideoTitle(videoId) {
+      try {
+        const url = `https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${encodeURIComponent(videoId)}&key=${YOUTUBE_API_KEY}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const title = data?.items?.[0]?.snippet?.title;
+        return title ? title.toString().trim() : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function toggleYoutubeHeartButton(btnEl, videoId, title, isLive = 0) {
+      if (!videoId) return;
+      if (favoritesCache.length === 0) favoritesCache = loadFavoritesLocal();
+
+      const alreadyFav = favoritesCache.some(it => it.videoId === videoId);
+      if (alreadyFav) {
+        favoritesCache = favoritesCache.filter(it => it.videoId !== videoId);
+        saveFavoritesLocal(favoritesCache);
+        if (btnEl) {
+          btnEl.classList.remove('is-favorited');
+          btnEl.textContent = '🤍';
+          btnEl.title = 'Thêm vào Favorite';
+        }
+        getFavoritesDbRef().child(videoId).remove()
+          .then(() => showToast('🤍 Đã bỏ khỏi Favorite'))
+          .catch(() => showToast('🤍 Đã bỏ khỏi Favorite'));
+      } else {
+        const entry = {
+          videoId: videoId,
+          title: (title || videoId).toString().trim(),
+          isLive: Boolean(isLive),
+          addedAt: Date.now()
+        };
+        favoritesCache = [entry, ...favoritesCache.filter(it => it.videoId !== videoId)];
+        saveFavoritesLocal(favoritesCache);
+        if (btnEl) {
+          btnEl.classList.add('is-favorited');
+          btnEl.textContent = '❤️';
+          btnEl.title = 'Đã có trong Favorite (bấm để bỏ)';
+        }
+        getFavoritesDbRef().child(videoId).set(entry)
+          .then(() => showToast(`❤️ Đã thêm "${entry.title}" vào Favorite`))
+          .catch(() => showToast('❤️ Đã lưu vào Favorite'));
+      }
+    }
+
+    function toggleSoundCloudHeartButton(btnEl, trackKey) {
+      const track = scCurrentTracksMap[trackKey];
+      if (!track || !track.url) return;
+
+      if (scFavoritesCache.length === 0) scFavoritesCache = loadScFavoritesLocal();
+      const normUrl = normalizeSoundCloudUrl(track.url);
+      const favId = makeSoundCloudFavId(track.url);
+      const alreadyFav = scFavoritesCache.some(it => normalizeSoundCloudUrl(it.url) === normUrl);
+
+      if (alreadyFav) {
+        scFavoritesCache = scFavoritesCache.filter(it => normalizeSoundCloudUrl(it.url) !== normUrl);
+        saveScFavoritesLocal(scFavoritesCache);
+        if (btnEl) {
+          btnEl.classList.remove('is-favorited');
+          btnEl.textContent = '🤍';
+          btnEl.title = 'Thêm vào Yêu thích SoundCloud';
+        }
+        getScFavoritesDbRef().child(favId).remove()
+          .then(() => showToast('🤍 Đã bỏ khỏi Yêu thích SoundCloud'))
+          .catch(() => showToast('🤍 Đã bỏ khỏi Yêu thích SoundCloud'));
+      } else {
+        const entry = {
+          favId: favId,
+          url: track.url,
+          title: track.title || 'Bài hát SoundCloud',
+          artist: track.artist || '',
+          thumbnail: track.thumbnail || '',
+          addedAt: Date.now()
+        };
+        scFavoritesCache = [entry, ...scFavoritesCache.filter(it => normalizeSoundCloudUrl(it.url) !== normUrl)];
+        saveScFavoritesLocal(scFavoritesCache);
+        if (btnEl) {
+          btnEl.classList.add('is-favorited');
+          btnEl.textContent = '❤️';
+          btnEl.title = 'Đã có trong Yêu thích (bấm để bỏ)';
+        }
+        getScFavoritesDbRef().child(favId).set(entry)
+          .then(() => showToast(`❤️ Đã thêm "${entry.title}" vào Yêu thích SoundCloud`))
+          .catch(() => showToast('❤️ Đã lưu vào Yêu thích SoundCloud'));
+      }
+    }
+
+    async function loadFavoritesList(filterQuery = '') {
+      const loadMoreBtn = document.getElementById('loadMoreBtn');
+      if (loadMoreBtn) loadMoreBtn.style.display = 'none';
+
+      if (favoritesCache.length === 0) {
+        favoritesCache = loadFavoritesLocal();
+      }
+      renderFavoritesResults(filterQuery);
+
+      try {
+        const snap = await getFavoritesDbRef().once('value');
+        const rawVal = snap.val();
+        const parsed = parseFavoritesSnapshot(rawVal);
+        if (parsed.length > 0 || rawVal === null) {
+          favoritesCache = parsed;
+          saveFavoritesLocal(favoritesCache);
+        }
+      } catch (e) {}
+
+      if (currentMusicSource === 'youtube' && document.getElementById('favoriteCheckbox')?.checked) {
+        renderFavoritesResults(filterQuery);
+      }
+    }
+
+    function renderFavoritesResults(filterQuery = '') {
+      const container = document.getElementById('searchResults');
+      const loadMoreBtn = document.getElementById('loadMoreBtn');
+      if (loadMoreBtn) loadMoreBtn.style.display = 'none';
+
+      if (favoritesCache.length === 0) {
+        favoritesCache = loadFavoritesLocal();
+      }
+
+      const q = (filterQuery || '').trim().toLowerCase();
+      const filtered = q
+        ? favoritesCache.filter(it =>
+            (it.title || '').toLowerCase().includes(q) ||
+            (it.videoId || '').toLowerCase().includes(q)
+          )
+        : favoritesCache;
+
+      container.innerHTML = '';
+      if (!filtered || filtered.length === 0) {
+        container.innerHTML = q
+          ? `<p style='text-align:center; color:#666;'>Không tìm thấy bài yêu thích nào khớp "${filterQuery}".</p>`
+          : `<p style='text-align:center; color:#666;'>Danh sách Favorite đang trống. Bạn có thể bấm nút 🤍 cạnh Play Now hoặc dán link YouTube vào ô phía trên rồi bấm ➕ Thêm.</p>`;
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const vid = item.videoId;
+        const title = item.title || vid;
+        const liveFlag = item.isLive ? 1 : 0;
+        const img = `https://img.youtube.com/vi/${vid}/mqdefault.jpg`;
+        const safeTitle = encodeURIComponent(title);
+        const liveBadgeHtml = item.isLive ? `<span class="live-tag">LIVE</span>` : '';
+
+        const videoDiv = document.createElement('div');
+        videoDiv.className = 'video-item';
+        videoDiv.innerHTML = `
+          <img src="${img}" onerror="this.style.display='none'">
+          <div class="video-info">
+            <div class="video-title">${liveBadgeHtml}${title}</div>
+            <div class="action-buttons-row">
+              <button class="btn-action" onclick="submitSong('${vid}', decodeURIComponent('${safeTitle}'), ${liveFlag})">Gửi bài</button>
+              <button class="btn-action btn-priority" onclick="submitPrioritySong('${vid}', decodeURIComponent('${safeTitle}'), ${liveFlag})">Ưu tiên</button>
+              <button class="btn-action btn-playnow" onclick="submitPrioritySong2('${vid}', decodeURIComponent('${safeTitle}'), ${liveFlag})">Play Now</button>
+              <button class="btn-action" style="background-color: #e74c3c;" onclick="removeFavoriteSong('${vid}')">🗑 Xóa</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(videoDiv);
+      });
+    }
+
+    async function loadScFavoritesList(filterQuery = '') {
+      const loadMoreBtn = document.getElementById('loadMoreBtn');
+      if (loadMoreBtn) loadMoreBtn.style.display = 'none';
+
+      if (scFavoritesCache.length === 0) {
+        scFavoritesCache = loadScFavoritesLocal();
+      }
+      renderScFavoritesResults(filterQuery);
+
+      try {
+        const snap = await getScFavoritesDbRef().once('value');
+        const rawVal = snap.val();
+        const parsed = parseScFavoritesSnapshot(rawVal);
+        if (parsed.length > 0 || rawVal === null) {
+          scFavoritesCache = parsed;
+          saveScFavoritesLocal(scFavoritesCache);
+        }
+      } catch (e) {}
+
+      if (currentMusicSource === 'soundcloud' && document.getElementById('scFavoriteCheckbox')?.checked) {
+        renderScFavoritesResults(filterQuery);
+      }
+    }
+
+    function renderScFavoritesResults(filterQuery = '') {
+      const container = document.getElementById('searchResults');
+      const loadMoreBtn = document.getElementById('loadMoreBtn');
+      if (loadMoreBtn) loadMoreBtn.style.display = 'none';
+
+      if (scFavoritesCache.length === 0) {
+        scFavoritesCache = loadScFavoritesLocal();
+      }
+
+      const q = (filterQuery || '').trim().toLowerCase();
+      const filtered = q
+        ? scFavoritesCache.filter(it =>
+            (it.title || '').toLowerCase().includes(q) ||
+            (it.artist || '').toLowerCase().includes(q) ||
+            (it.url || '').toLowerCase().includes(q)
+          )
+        : scFavoritesCache;
+
+      container.innerHTML = '';
+      scFavoriteTracksMap = {};
+
+      if (!filtered || filtered.length === 0) {
+        container.innerHTML = q
+          ? `<p style='text-align:center; color:#666;'>Không tìm thấy bài SoundCloud yêu thích nào khớp "${filterQuery}".</p>`
+          : `<p style='text-align:center; color:#666;'>Danh sách Yêu thích SoundCloud đang trống. Bạn có thể bấm nút 🤍 cạnh Play Now ở bài hát hoặc dán link SoundCloud vào ô phía trên rồi bấm ➕ Thêm.</p>`;
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const favId = item.favId || makeSoundCloudFavId(item.url);
+        scFavoriteTracksMap[favId] = item;
+        const displayTitle = item.artist ? `${item.title} - ${item.artist}` : item.title;
+        const imgHtml = item.thumbnail
+          ? `<img src="${item.thumbnail}" onerror="this.style.display='none'">`
+          : `<div style="width: 35%; max-width: 150px; height: 90px; background: #fff3eb; color: #e65100; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0;">
+               <span>☁️</span>
+               <span style="font-size: 11px; color: #bf4200; margin-top: 4px;">SoundCloud</span>
+             </div>`;
+
+        const videoDiv = document.createElement('div');
+        videoDiv.className = 'video-item';
+        videoDiv.innerHTML = `
+          ${imgHtml}
+          <div class="video-info">
+            <div class="video-title">${displayTitle}</div>
+            <div class="action-buttons-row">
+              <button class="btn-action" onclick="submitScFavSong('${favId}')">Gửi bài</button>
+              <button class="btn-action btn-priority" onclick="submitScFavPriority('${favId}')">Ưu tiên</button>
+              <button class="btn-action btn-playnow" onclick="submitScFavPlayNow('${favId}')">Play Now</button>
+              <button class="btn-action" style="background-color: #e74c3c;" onclick="removeScFavoriteSong('${favId}')">🗑 Xóa</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(videoDiv);
+      });
+    }
+
+    function submitScFavSong(favId) {
+      if (!currentRoom) return showToast("⚠️ Bạn chưa kết nối!");
+      const track = scFavoriteTracksMap[favId];
+      if (!track || !track.url) return;
+      db.ref(`rooms/${currentRoom}/playlist`).push({
+        type: 'soundcloud',
+        url: track.url,
+        title: track.title,
+        artist: track.artist || '',
+        thumbnail: track.thumbnail || '',
+        priority: false,
+        prioritySeq: 0,
+        timestamp: Date.now(),
+        status: 'waiting'
+      }).then(() => showToast("✅ Đã thêm bài SoundCloud vào hàng đợi"));
+    }
+
+    function submitScFavPriority(favId) {
+      if (!currentRoom) return showToast("⚠️ Bạn chưa kết nối!");
+      const track = scFavoriteTracksMap[favId];
+      if (!track || !track.url) return;
+      const now = Date.now();
+      db.ref(`rooms/${currentRoom}/playlist`).push({
+        type: 'soundcloud',
+        url: track.url,
+        title: track.title,
+        artist: track.artist || '',
+        thumbnail: track.thumbnail || '',
+        priority: true,
+        prioritySeq: now,
+        timestamp: now,
+        status: 'waiting'
+      }).then(() => showToast("⭐ Đã ưu tiên bài SoundCloud lên vị trí số 1"));
+    }
+
+    function submitScFavPlayNow(favId) {
+      if (!currentRoom) return showToast("⚠️ Bạn chưa kết nối!");
+      const track = scFavoriteTracksMap[favId];
+      if (!track || !track.url) return;
+      db.ref(`rooms/${currentRoom}/command`).set({
+        type: 'PLAY_NOW',
+        typeSource: 'soundcloud',
+        url: track.url,
+        title: track.title,
+        artist: track.artist || '',
+        thumbnail: track.thumbnail || '',
+        time: Date.now()
+      });
+      showToast("⚡ Lệnh: Phát ngay bài SoundCloud!");
+    }
+
+    function removeScFavoriteSong(favId) {
+      if (!favId) return;
+      scFavoritesCache = scFavoritesCache.filter(it => (it.favId || makeSoundCloudFavId(it.url)) !== favId);
+      saveScFavoritesLocal(scFavoritesCache);
+
+      if (currentMusicSource === 'soundcloud' && document.getElementById('scFavoriteCheckbox')?.checked) {
+        renderScFavoritesResults(document.getElementById('searchInput')?.value || '');
+      }
+
+      getScFavoritesDbRef().child(favId).remove()
+        .then(() => showToast("🗑 Đã xóa khỏi Yêu thích SoundCloud"))
+        .catch(err => showToast("⚠️ Lỗi xóa: " + err.message));
+    }
+
+    async function addFavoriteFromInput() {
+      const inputEl = document.getElementById('favoriteLinkInput');
+      const raw = (inputEl?.value || '').trim();
+
+      if (currentMusicSource === 'soundcloud') {
+        if (!raw || !raw.toLowerCase().includes('soundcloud.com/')) {
+          showToast("⚠️ Link SoundCloud không hợp lệ!");
+          return;
+        }
+        if (scFavoritesCache.length === 0) scFavoritesCache = loadScFavoritesLocal();
+        const normUrl = normalizeSoundCloudUrl(raw);
+        if (scFavoritesCache.some(it => normalizeSoundCloudUrl(it.url) === normUrl)) {
+          showToast("ℹ️ Bài này đã có trong Yêu thích SoundCloud!");
+          inputEl.value = '';
+          return;
+        }
+        const slugTitle = decodeURIComponent(normUrl.split('/').pop() || 'Bài hát SoundCloud').replace(/[-_]+/g, ' ');
+        const favId = makeSoundCloudFavId(raw);
+        const entry = {
+          favId: favId,
+          url: raw,
+          title: slugTitle,
+          artist: '',
+          thumbnail: '',
+          addedAt: Date.now()
+        };
+        scFavoritesCache = [entry, ...scFavoritesCache];
+        saveScFavoritesLocal(scFavoritesCache);
+        inputEl.value = '';
+        if (document.getElementById('scFavoriteCheckbox')?.checked) {
+          renderScFavoritesResults(document.getElementById('searchInput')?.value || '');
+        }
+        getScFavoritesDbRef().child(favId).set(entry)
+          .then(() => showToast(`❤️ Đã lưu "${slugTitle}" vào Yêu thích SoundCloud`))
+          .catch(() => showToast("❤️ Đã lưu trên máy"));
+        return;
+      }
+
+      const videoId = extractYoutubeVideoId(raw);
+      if (!videoId) {
+        showToast("⚠️ Link hoặc ID YouTube không hợp lệ!");
+        return;
+      }
+
+      if (favoritesCache.length === 0) {
+        favoritesCache = loadFavoritesLocal();
+      }
+
+      if (favoritesCache.some(it => it.videoId === videoId)) {
+        showToast("ℹ️ Bài này đã có trong Favorite!");
+        inputEl.value = '';
+        return;
+      }
+
+      showToast("⏳ Đang thêm vào Favorite...");
+      const fetchedTitle = await fetchYoutubeVideoTitle(videoId);
+      const finalTitle = fetchedTitle || `YouTube (${videoId})`;
+      const entry = {
+        videoId: videoId,
+        title: finalTitle,
+        isLive: false,
+        addedAt: Date.now()
+      };
+
+      favoritesCache = [entry, ...favoritesCache.filter(it => it.videoId !== videoId)];
+      saveFavoritesLocal(favoritesCache);
+      inputEl.value = '';
+
+      if (currentMusicSource === 'youtube' && document.getElementById('favoriteCheckbox')?.checked) {
+        renderFavoritesResults(document.getElementById('searchInput')?.value || '');
+      }
+
+      getFavoritesDbRef().child(videoId).set(entry)
+        .then(() => showToast(`❤️ Đã lưu "${finalTitle}" vào Favorite`))
+        .catch(() => showToast("❤️ Đã lưu trên máy (chờ đồng bộ Firebase)"));
+    }
+
+    function removeFavoriteSong(videoId) {
+      if (!videoId) return;
+      favoritesCache = favoritesCache.filter(it => it.videoId !== videoId);
+      saveFavoritesLocal(favoritesCache);
+
+      if (currentMusicSource === 'youtube' && document.getElementById('favoriteCheckbox')?.checked) {
+        renderFavoritesResults(document.getElementById('searchInput')?.value || '');
+      }
+
+      getFavoritesDbRef().child(videoId).remove()
+        .then(() => showToast("🗑 Đã xóa khỏi Favorite"))
+        .catch(err => showToast("⚠️ Lỗi xóa: " + err.message));
+    }
 
     function startVoiceSearch() {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -828,7 +1754,8 @@
       voiceRecognition.onstart = function () {
         isVoiceListening = true;
         micBtn.classList.add('listening');
-        showToast("🎤 Đang nghe... Hãy nói tên bài hát");
+        const isLiveMode = currentMusicSource === 'youtube' && document.getElementById('livestreamCheckbox')?.checked;
+        showToast(isLiveMode ? "🎤 Đang nghe... Hãy nói tên livestream cần tìm" : "🎤 Đang nghe... Hãy nói tên bài hát");
       };
 
       voiceRecognition.onresult = function (event) {
@@ -879,11 +1806,615 @@
       }
     });
 
+    document.getElementById('favoriteLinkInput').addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addFavoriteFromInput();
+      }
+    });
+
+    document.getElementById('onlineMusicLinkInput').addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addOnlineMusicFromInput();
+      }
+    });
+
+    document.getElementById('onlineMusicTitleInput').addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addOnlineMusicFromInput();
+      }
+    });
+
+    document.getElementById('onlineMusicCategoryInput').addEventListener('keypress', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addOnlineMusicFromInput();
+      }
+    });
+
     document.getElementById('searchInput').addEventListener('input', function () {
       if (currentMusicSource === 'tv') {
         renderIptvChannels(this.value.trim());
+      } else if (currentMusicSource === 'online_music') {
+        renderOnlineMusicList(this.value.trim());
+      } else if (currentMusicSource === 'youtube' && document.getElementById('favoriteCheckbox')?.checked) {
+        renderFavoritesResults(this.value.trim());
+      } else if (currentMusicSource === 'soundcloud' && document.getElementById('scFavoriteCheckbox')?.checked) {
+        renderScFavoritesResults(this.value.trim());
       }
     });
+
+    // --- MP3 ZING (100 BÀI NGẪU NHIÊN KÈM BÌA & TÌM KIẾM TRỰC TIẾP) ---
+    function normalizeZingTrackItem(raw, idx = 0) {
+      const title = String(raw?.title || raw?.name || raw?.trackName || 'Không rõ tên bài').trim();
+      const artist = String(raw?.artist || raw?.singer || raw?.artistName || '').trim();
+      const genre = String(raw?.genre || raw?.category || 'MP3 Zing').trim();
+      const thumb = String(raw?.thumb || raw?.thumbnail || raw?.cover || raw?.artworkUrl100 || '').trim();
+      const url = String(raw?.streamUrl || raw?.previewUrl || raw?.url || raw?.link || '').trim();
+      const id = String(raw?.id || `zing_${idx}_${Date.now()}`).trim();
+
+      return {
+        id,
+        title,
+        artist,
+        genre,
+        thumb,
+        url
+      };
+    }
+
+    async function loadZingTop100() {
+      const container = document.getElementById('searchResults');
+      const loadMoreBtn = document.getElementById('loadMoreBtn');
+      if (loadMoreBtn) loadMoreBtn.style.display = 'none';
+      container.innerHTML = 'Đang làm mới 100 bài MP3 Zing ngẫu nhiên kèm bìa...';
+
+      try {
+        const res = await fetch(ZING_TOP100_URL(), { cache: 'no-store' });
+        const data = await res.json();
+        const rawList = Array.isArray(data?.data) ? data.data : (Array.isArray(data?.items) ? data.items : []);
+        const normalized = shuffleArray(rawList.map(normalizeZingTrackItem)).slice(0, 100);
+        renderZingResults(normalized, 'Danh sách 100 bài MP3 Zing ngẫu nhiên', true);
+      } catch (e) {
+        container.innerHTML = '⚠️ Lỗi tải danh sách 100 bài MP3 Zing.';
+        showToast('⚠️ Lỗi MP3 Zing: ' + e.message);
+      }
+    }
+
+    async function searchZingMp3(query) {
+      const container = document.getElementById('searchResults');
+      const loadMoreBtn = document.getElementById('loadMoreBtn');
+      if (loadMoreBtn) loadMoreBtn.style.display = 'none';
+      container.innerHTML = `Đang tìm kiếm "${query}" trên MP3 Zing...`;
+
+      try {
+        const res = await fetch(ZING_SEARCH_URL(query), { cache: 'no-store' });
+        const data = await res.json();
+        const rawList = Array.isArray(data?.data) ? data.data : (Array.isArray(data?.items) ? data.items : []);
+        const normalized = rawList.map(normalizeZingTrackItem);
+        renderZingResults(normalized, `Kết quả MP3 Zing cho "${query}"`, false);
+      } catch (e) {
+        container.innerHTML = '⚠️ Lỗi tìm kiếm MP3 Zing.';
+        showToast('⚠️ Lỗi tìm kiếm MP3 Zing: ' + e.message);
+      }
+    }
+
+    function renderZingResults(items, headingText = '', showRefreshBtn = false) {
+      const container = document.getElementById('searchResults');
+      container.innerHTML = '';
+      zingCurrentTracksMap = {};
+
+      if (!items || items.length === 0) {
+        container.innerHTML = `<p style='text-align:center; color:#666;'>Không tìm thấy bài hát MP3 Zing nào.</p>`;
+        return;
+      }
+
+      if (headingText) {
+        const headerRow = document.createElement('div');
+        headerRow.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;';
+
+        const summary = document.createElement('div');
+        summary.style.cssText = 'font-size:13px; color:#555; font-weight:600;';
+        summary.textContent = `${headingText} (${items.length} bài)`;
+        headerRow.appendChild(summary);
+
+        if (showRefreshBtn) {
+          const refreshBtn = document.createElement('button');
+          refreshBtn.type = 'button';
+          refreshBtn.textContent = '🔄 Làm mới';
+          refreshBtn.style.cssText = 'padding:6px 12px; font-size:13px; background:#16a085; color:#fff; border-radius:6px; margin-right:0; flex-shrink:0;';
+          refreshBtn.onclick = () => loadZingTop100();
+          headerRow.appendChild(refreshBtn);
+        }
+
+        container.appendChild(headerRow);
+      }
+
+      items.forEach((item, idx) => {
+        const trackKey = 'zing_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 6);
+        zingCurrentTracksMap[trackKey] = item;
+
+        const displayTitle = item.artist ? `${item.title} - ${item.artist}` : item.title;
+        const isFav = isZingFavorited(item.url || item.id || item.title);
+        const heartClass = isFav ? 'btn-action btn-heart is-favorited' : 'btn-action btn-heart';
+        const heartIcon = isFav ? '❤️' : '🤍';
+
+        const imgHtml = item.thumb
+          ? `<img src="${item.thumb}" alt="${displayTitle.replace(/"/g, '&quot;')}" onerror="this.style.display='none'">`
+          : `<div style="width: 35%; max-width: 150px; height: 90px; background: #e8f8f5; color: #16a085; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0;">
+               <span>🎵</span>
+               <span style="font-size: 11px; color: #117a65; margin-top: 4px;">${item.genre || 'MP3 Zing'}</span>
+             </div>`;
+
+        const videoDiv = document.createElement('div');
+        videoDiv.className = 'video-item';
+        videoDiv.innerHTML = `
+          ${imgHtml}
+          <div class="video-info">
+            <div class="video-title">${displayTitle}</div>
+            <div class="action-buttons-row">
+              <button class="btn-action" onclick="submitZingSong('${trackKey}')">Gửi bài</button>
+              <button class="btn-action btn-priority" onclick="submitZingPrioritySong('${trackKey}')">Ưu tiên</button>
+              <button class="btn-action btn-playnow" onclick="submitZingPlayNow('${trackKey}')">Play Now</button>
+              <button class="${heartClass}" onclick="toggleZingHeartButton(this, '${trackKey}')" title="Yêu thích">${heartIcon}</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(videoDiv);
+      });
+    }
+
+    function submitZingSong(trackKey) {
+      if (!currentRoom) return showToast("⚠️ Bạn chưa kết nối!");
+      const track = zingCurrentTracksMap[trackKey];
+      if (!track) return;
+      db.ref(`rooms/${currentRoom}/playlist`).push({
+        type: 'zing_mp3',
+        typeSource: 'zing_mp3',
+        id: track.id,
+        url: track.url || '',
+        title: track.title,
+        artist: track.artist || '',
+        genre: track.genre || 'MP3 Zing',
+        thumbnail: track.thumb || '',
+        priority: false,
+        prioritySeq: 0,
+        timestamp: Date.now(),
+        status: 'waiting'
+      }).then(() => showToast("✅ Đã thêm bài MP3 Zing vào hàng đợi"));
+    }
+
+    function submitZingPrioritySong(trackKey) {
+      if (!currentRoom) return showToast("⚠️ Bạn chưa kết nối!");
+      const track = zingCurrentTracksMap[trackKey];
+      if (!track) return;
+      const now = Date.now();
+      db.ref(`rooms/${currentRoom}/playlist`).push({
+        type: 'zing_mp3',
+        typeSource: 'zing_mp3',
+        id: track.id,
+        url: track.url || '',
+        title: track.title,
+        artist: track.artist || '',
+        genre: track.genre || 'MP3 Zing',
+        thumbnail: track.thumb || '',
+        priority: true,
+        prioritySeq: now,
+        timestamp: now,
+        status: 'waiting'
+      }).then(() => showToast("⭐ Đã ưu tiên bài MP3 Zing lên vị trí số 1"));
+    }
+
+    function submitZingPlayNow(trackKey) {
+      if (!currentRoom) return showToast("⚠️ Bạn chưa kết nối!");
+      const track = zingCurrentTracksMap[trackKey];
+      if (!track) return;
+      db.ref(`rooms/${currentRoom}/command`).set({
+        type: 'PLAY_NOW',
+        typeSource: 'zing_mp3',
+        id: track.id,
+        url: track.url || '',
+        title: track.title,
+        artist: track.artist || '',
+        genre: track.genre || 'MP3 Zing',
+        thumbnail: track.thumb || '',
+        time: Date.now()
+      }).then(() => showToast("⚡ Lệnh: Phát ngay bài MP3 Zing!"));
+    }
+
+    // --- NHẠC ONLINE (ĐỒNG BỘ 2 CHIỀU VỚI PLAYER) ---
+    function formatOnlineMusicTitle(raw) {
+      const s = (raw || '').replace(/\s+/g, ' ').trim();
+      if (!s) return '';
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    function extractOnlineMusicTitleFromUrl(rawUrl) {
+      try {
+        const u = new URL((rawUrl || '').trim());
+        for (const key of ['title', 'name', 'song', 'track']) {
+          const val = u.searchParams.get(key);
+          if (val && val.trim()) {
+            const decoded = decodeURIComponent(val).replace(/[_-]+/g, ' ').trim();
+            if (decoded) return formatOnlineMusicTitle(decoded);
+          }
+        }
+        const segments = u.pathname.split('/').filter(Boolean);
+        const lastRaw = segments.length > 0 ? decodeURIComponent(segments[segments.length - 1]) : '';
+        const noExt = lastRaw
+          .replace(/\.(mp3|m4a|aac|flac|wav|ogg|mp4|mkv|m3u8)(\?.*)?$/i, '')
+          .replace(/[_-]+/g, ' ')
+          .trim();
+        if (noExt && !/^\d+$/.test(noExt)) {
+          return formatOnlineMusicTitle(noExt);
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    function refreshOnlineMusicCategoryDatalist(items) {
+      const datalist = document.getElementById('onlineMusicCategoryDatalist');
+      if (!datalist) return;
+      const defaults = ['Nhạc trẻ', 'Nhạc trữ tình', 'Nhạc quốc tế', 'Hòa tấu không lời', 'Tình khúc phòng trà'];
+      const seen = new Set(defaults.map(d => d.toLowerCase()));
+      const merged = [...defaults];
+
+      (items || []).forEach(it => {
+        const c = (it.category || '').trim();
+        if (c && !seen.has(c.toLowerCase()) && c.toLowerCase() !== 'tất cả') {
+          seen.add(c.toLowerCase());
+          merged.push(c);
+        }
+      });
+
+      datalist.innerHTML = merged.map(name => `<option value="${name.replace(/"/g, '&quot;')}"></option>`).join('');
+    }
+
+    async function addOnlineMusicFromInput() {
+      if (!currentRoom) {
+        showToast("⚠️ Vui lòng kết nối TV trước khi thêm Nhạc online!");
+        return;
+      }
+
+      const linkEl = document.getElementById('onlineMusicLinkInput');
+      const titleEl = document.getElementById('onlineMusicTitleInput');
+      const catEl = document.getElementById('onlineMusicCategoryInput');
+
+      const cleanUrl = (linkEl?.value || '').trim();
+      if (!cleanUrl) {
+        showToast("⚠️ Vui lòng nhập link nhạc online!");
+        if (linkEl) linkEl.focus();
+        return;
+      }
+
+      const rawCat = formatOnlineMusicTitle(catEl?.value || '');
+      const resolvedCategory = (!rawCat || rawCat.toLowerCase() === 'tất cả') ? 'Nhạc trẻ' : rawCat;
+      const rawTitle = (titleEl?.value || '').replace(/\s+/g, ' ').trim();
+      const resolvedTitle = rawTitle
+        || extractOnlineMusicTitleFromUrl(cleanUrl)
+        || `Bài nhạc ${onlineMusicList.length + 1}`;
+
+      const nowMs = Date.now();
+      const itemId = `onl_${nowMs}_${Math.floor(1000 + Math.random() * 9000)}`;
+      const nextIndex = onlineMusicList.length;
+
+      const payload = {
+        id: itemId,
+        index: nextIndex,
+        number: nextIndex + 1,
+        order: nextIndex + 1,
+        title: `${nextIndex + 1}. ${resolvedTitle}`,
+        name: `${nextIndex + 1}. ${resolvedTitle}`,
+        rawTitle: resolvedTitle,
+        url: cleanUrl,
+        category: resolvedCategory,
+        group: resolvedCategory,
+        type: 'online_music',
+        mediaType: 'audio',
+        addedAt: nowMs
+      };
+
+      try {
+        await db.ref(`rooms/${currentRoom}/onlineSongs/${itemId}`).set(payload);
+        await db.ref(`rooms/${currentRoom}/command`).set({
+          type: 'ADD_ONLINE_SONG',
+          id: itemId,
+          rawTitle: resolvedTitle,
+          title: resolvedTitle,
+          url: cleanUrl,
+          category: resolvedCategory,
+          time: nowMs
+        });
+
+        if (linkEl) linkEl.value = '';
+        if (titleEl) titleEl.value = '';
+        showToast(`✅ Đã thêm "${resolvedTitle}" vào ${resolvedCategory}`);
+      } catch (err) {
+        showToast("⚠️ Lỗi thêm nhạc online: " + (err.message || "Không rõ"));
+      }
+    }
+
+    function detachOnlineMusicListener() {
+      if (onlineMusicRef && onlineMusicListener) {
+        try {
+          onlineMusicRef.off('value', onlineMusicListener);
+        } catch (e) {}
+      }
+      onlineMusicRef = null;
+      onlineMusicListener = null;
+    }
+
+    function getUniqueOnlineMusicCategories(items) {
+      const seen = new Set();
+      const cats = [];
+      items.forEach(item => {
+        const c = (item.category || '').toString().trim();
+        if (c && !seen.has(c.toLowerCase())) {
+          seen.add(c.toLowerCase());
+          cats.push(c);
+        }
+      });
+      return cats;
+    }
+
+    function renderOnlineMusicCategoryBar(items) {
+      const bar = document.getElementById('tvCategoryBar');
+      if (!bar) return;
+
+      if (currentMusicSource !== 'online_music' || !currentRoom || !items || items.length === 0) {
+        bar.classList.remove('active');
+        bar.innerHTML = '';
+        return;
+      }
+
+      const categories = getUniqueOnlineMusicCategories(items);
+      if (
+        selectedOnlineMusicCategory !== 'ALL' &&
+        !categories.some(c => c.toLowerCase() === selectedOnlineMusicCategory.toLowerCase())
+      ) {
+        selectedOnlineMusicCategory = 'ALL';
+      }
+
+      bar.classList.add('active');
+      bar.innerHTML = '';
+
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'tv-cat-btn' + (selectedOnlineMusicCategory === 'ALL' ? ' active' : '');
+      allBtn.textContent = `TẤT CẢ (${items.length})`;
+      allBtn.onclick = () => {
+        selectedOnlineMusicCategory = 'ALL';
+        renderOnlineMusicList(document.getElementById('searchInput').value.trim());
+      };
+      bar.appendChild(allBtn);
+
+      categories.forEach(catName => {
+        const countInCat = items.filter(it => (it.category || '').trim().toLowerCase() === catName.toLowerCase()).length;
+        const isActive = selectedOnlineMusicCategory.toLowerCase() === catName.toLowerCase();
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tv-cat-btn' + (isActive ? ' active' : '');
+        btn.textContent = `${catName} (${countInCat})`;
+        btn.onclick = () => {
+          selectedOnlineMusicCategory = catName;
+          renderOnlineMusicList(document.getElementById('searchInput').value.trim());
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function listenToOnlineMusic() {
+      detachOnlineMusicListener();
+      onlineMusicList = [];
+      remoteOnlineSongsMap = {};
+      selectedOnlineMusicCategory = 'ALL';
+      refreshOnlineMusicCategoryDatalist([]);
+
+      if (!currentRoom) {
+        renderOnlineMusicCategoryBar([]);
+        if (currentMusicSource === 'online_music') {
+          document.getElementById('searchResults').innerHTML =
+            "<p style='text-align:center; color:#666;'>⚠️ Vui lòng kết nối TV trước để xem và thêm danh sách Nhạc online!</p>";
+        }
+        return;
+      }
+
+      onlineMusicRef = db.ref(`rooms/${currentRoom}/onlineSongs`);
+      onlineMusicListener = onlineMusicRef.on('value', (snapshot) => {
+        const raw = snapshot.val();
+        const parsed = [];
+        const nextMap = {};
+
+        if (raw && typeof raw === 'object') {
+          Object.keys(raw).forEach((k, idx) => {
+            const entry = raw[k];
+            if (!entry || typeof entry !== 'object') return;
+            const idVal = (entry.id || k).toString().trim();
+            const titleVal = (entry.title || entry.name || entry.rawTitle || `Bài nhạc online ${idx + 1}`).toString().trim();
+            const rawTitleVal = (entry.rawTitle || titleVal).toString().trim();
+            const urlVal = (entry.url || '').toString().trim();
+            const categoryVal = (entry.category || entry.group || 'Nhạc trẻ').toString().trim();
+            const thumbVal = (entry.thumbnail || entry.artwork || entry.thumb || '').toString().trim();
+            const typeSourceVal = (entry.typeSource || entry.type || 'online_music').toString().trim();
+
+            if (!urlVal) return;
+
+            const itemObj = {
+              key: k,
+              id: idVal,
+              title: titleVal,
+              rawTitle: rawTitleVal,
+              url: urlVal,
+              category: categoryVal,
+              thumbnail: thumbVal,
+              typeSource: typeSourceVal,
+              addedAt: typeof entry.addedAt === 'number' ? entry.addedAt : idx
+            };
+            parsed.push(itemObj);
+            nextMap[idVal] = itemObj;
+          });
+        }
+
+        parsed.sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+        onlineMusicList = parsed;
+        remoteOnlineSongsMap = nextMap;
+        refreshOnlineMusicCategoryDatalist(onlineMusicList);
+
+        if (currentMusicSource === 'online_music') {
+          renderOnlineMusicList(document.getElementById('searchInput').value.trim());
+        }
+      });
+    }
+
+    function renderOnlineMusicList(filterText = '') {
+      const container = document.getElementById('searchResults');
+      const loadMoreBtn = document.getElementById('loadMoreBtn');
+      loadMoreBtn.style.display = 'none';
+
+      renderOnlineMusicCategoryBar(onlineMusicList);
+
+      if (!currentRoom) {
+        container.innerHTML = "<p style='text-align:center; color:#666;'>⚠️ Vui lòng kết nối mã TV trước!</p>";
+        return;
+      }
+
+      if (!onlineMusicList || onlineMusicList.length === 0) {
+        container.innerHTML = "<p style='text-align:center; color:#666;'>Chưa có bài Nhạc online nào. Hãy dán link vào ô phía trên và bấm ➕ Thêm hoặc gửi từ Player.</p>";
+        return;
+      }
+
+      const byCategory = selectedOnlineMusicCategory === 'ALL'
+        ? onlineMusicList
+        : onlineMusicList.filter(it => (it.category || '').trim().toLowerCase() === selectedOnlineMusicCategory.toLowerCase());
+
+      const q = filterText.toLowerCase();
+      const filtered = q
+        ? byCategory.filter(it =>
+            it.title.toLowerCase().includes(q) ||
+            it.rawTitle.toLowerCase().includes(q) ||
+            it.category.toLowerCase().includes(q) ||
+            it.url.toLowerCase().includes(q)
+          )
+        : byCategory;
+
+      if (filtered.length === 0) {
+        const scopeText = selectedOnlineMusicCategory === 'ALL' ? '' : ` trong mục "${selectedOnlineMusicCategory}"`;
+        container.innerHTML = `<p style='text-align:center; color:#666;'>Không tìm thấy bài nào${scopeText}${q ? ` khớp "${filterText}"` : ''}.</p>`;
+        return;
+      }
+
+      container.innerHTML = '';
+      filtered.forEach((item) => {
+        const itemId = item.id;
+        const thumbIcon = item.url.toLowerCase().includes('.mp4') || item.url.toLowerCase().includes('.mkv') ? '🎬' : '🎶';
+        const imgHtml = item.thumbnail
+          ? `<img src="${item.thumbnail}" onerror="this.style.display='none'">`
+          : `<div style="width: 35%; max-width: 150px; height: 90px; background: #222; color: #f1c40f; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0;">
+               <span>${thumbIcon}</span>
+               <span style="font-size: 11px; color: #ddd; margin-top: 4px;">${item.category}</span>
+             </div>`;
+
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'video-item';
+        itemDiv.innerHTML = `
+          ${imgHtml}
+          <div class="video-info">
+            <div class="video-title">${item.title}</div>
+            <div class="action-buttons-row">
+              <button class="btn-action" onclick="addOnlineMusicToQueue('${itemId}')">Gửi bài</button>
+              <button class="btn-action btn-priority" onclick="prioritizeOnlineMusic('${itemId}')">Ưu tiên</button>
+              <button class="btn-action btn-playnow" onclick="playOnlineMusicNow('${itemId}')">Play Now</button>
+              <button class="btn-action" style="background-color: #e74c3c;" onclick="removeOnlineMusicSong('${itemId}')">🗑 Xóa</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(itemDiv);
+      });
+    }
+
+    function addOnlineMusicToQueue(itemId) {
+      if (!currentRoom) return showToast("⚠️ Bạn chưa kết nối!");
+      const item = remoteOnlineSongsMap[itemId];
+      if (!item || !item.url) return showToast("⚠️ Không tìm thấy bài nhạc online!");
+
+      const song = {
+        type: 'online_music',
+        url: item.url,
+        title: item.title,
+        category: item.category,
+        thumbnail: item.thumbnail || '',
+        priority: false,
+        prioritySeq: 0,
+        timestamp: Date.now(),
+        status: 'waiting'
+      };
+      db.ref(`rooms/${currentRoom}/playlist`).push(song)
+        .then(() => showToast("✅ Đã thêm vào hàng đợi"));
+    }
+
+    function prioritizeOnlineMusic(itemId) {
+      if (!currentRoom) return showToast("⚠️ Bạn chưa kết nối!");
+      const item = remoteOnlineSongsMap[itemId];
+      if (!item || !item.url) return showToast("⚠️ Không tìm thấy bài nhạc online!");
+
+      const now = Date.now();
+      const song = {
+        type: 'online_music',
+        url: item.url,
+        title: item.title,
+        category: item.category,
+        thumbnail: item.thumbnail || '',
+        priority: true,
+        prioritySeq: now,
+        timestamp: now,
+        status: 'waiting'
+      };
+      db.ref(`rooms/${currentRoom}/playlist`).push(song)
+        .then(() => showToast("⭐ Đã ưu tiên lên vị trí số 1"));
+    }
+
+    function playOnlineMusicNow(itemId) {
+      if (!currentRoom) return showToast("⚠️ Bạn chưa kết nối!");
+      const item = remoteOnlineSongsMap[itemId];
+      if (!item || !item.url) return showToast("⚠️ Không tìm thấy bài nhạc online!");
+
+      db.ref(`rooms/${currentRoom}/command`).set({
+        type: 'PLAY_NOW',
+        typeSource: 'online_music',
+        url: item.url,
+        title: item.title,
+        category: item.category,
+        thumbnail: item.thumbnail || '',
+        time: Date.now()
+      }).then(() => {
+        showToast("⚡ Lệnh: Phát ngay lập tức!");
+      });
+    }
+
+    function removeOnlineMusicSong(itemId) {
+      if (!currentRoom) return showToast("⚠️ Bạn chưa kết nối!");
+      const item = remoteOnlineSongsMap[itemId];
+      if (!item || !item.key) return showToast("⚠️ Không tìm thấy bài nhạc online để xóa!");
+
+      const title = item.rawTitle || item.title || "Bài này";
+      const targetKey = item.key;
+
+      db.ref(`rooms/${currentRoom}/onlineSongs/${targetKey}`).remove()
+        .then(() => {
+          db.ref(`rooms/${currentRoom}/command`).set({
+            type: 'REMOVE_ONLINE_SONG',
+            key: targetKey,
+            id: item.id || targetKey,
+            url: item.url || '',
+            title: title,
+            time: Date.now()
+          });
+          showToast(`🗑 Đã xóa '${title}' khỏi danh sách nhạc online`);
+        })
+        .catch(error => showToast("Lỗi: " + error.message));
+    }
 
     // --- TIVI ONLINE (IPTV) ---
     function detachIptvChannelsListener() {
@@ -1106,7 +2637,7 @@
       });
     }
 
-    // --- CHỌN NGUỒN NHẠC (YOUTUBE / SOUNDCLOUD / TIVI ONLINE) ---
+    // --- CHỌN NGUỒN NHẠC (YOUTUBE / SOUNDCLOUD / TIVI ONLINE / NHẠC ONLINE / MP3 ZING) ---
     function toggleSourceModal() {
       const modal = document.getElementById('sourceModal');
       modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
@@ -1124,9 +2655,13 @@
     function applyMusicSourceUI() {
       const isSC = currentMusicSource === 'soundcloud';
       const isTV = currentMusicSource === 'tv';
+      const isOnlineMusic = currentMusicSource === 'online_music';
+      const isZingMp3 = currentMusicSource === 'zing_mp3';
 
       document.body.classList.toggle('source-soundcloud', isSC);
       document.body.classList.toggle('source-tv', isTV);
+      document.body.classList.toggle('source-online-music', isOnlineMusic);
+      document.body.classList.toggle('source-zing-mp3', isZingMp3);
 
       const onlineTabBtn = document.getElementById('onlineTabBtn');
       const mainTitle = document.getElementById('mainSourceTitle');
@@ -1134,21 +2669,50 @@
       const scBox = document.getElementById('soundcloudOptionsBox');
       const tvCatBar = document.getElementById('tvCategoryBar');
       const playlistInput = document.getElementById('playlistLinkInput');
+      const favoriteBox = document.getElementById('favoriteInputBox');
+      const onlineMusicBox = document.getElementById('onlineMusicInputBox');
+      const favoriteLinkInput = document.getElementById('favoriteLinkInput');
       const searchInput = document.getElementById('searchInput');
       const voiceBtn = document.getElementById('voiceSearchBtn');
 
-      if (isTV) {
+      if (isZingMp3) {
+        onlineTabBtn.textContent = '🎵 MP3 Zing';
+        mainTitle.textContent = 'MP3 Zing';
+        ytBox.style.display = 'none';
+        scBox.style.display = 'none';
+        tvCatBar.classList.remove('active');
+        tvCatBar.innerHTML = '';
+        playlistInput.style.display = 'none';
+        favoriteBox.classList.remove('active');
+        onlineMusicBox.classList.remove('active');
+        voiceBtn.style.display = 'flex';
+        searchInput.placeholder = 'Nhập tên bài hát hoặc ca sĩ MP3 Zing...';
+      } else if (isOnlineMusic) {
+        onlineTabBtn.textContent = '🎶 Nhạc online';
+        mainTitle.textContent = 'Nhạc online';
+        ytBox.style.display = 'none';
+        scBox.style.display = 'none';
+        playlistInput.style.display = 'none';
+        favoriteBox.classList.remove('active');
+        onlineMusicBox.classList.add('active');
+        voiceBtn.style.display = 'flex';
+        searchInput.placeholder = 'Tìm bài hát trong Nhạc online...';
+        renderOnlineMusicCategoryBar(onlineMusicList);
+      } else if (isTV) {
         onlineTabBtn.textContent = '📺 Tivi online';
         mainTitle.textContent = 'Tivi online';
         ytBox.style.display = 'none';
         scBox.style.display = 'none';
         playlistInput.style.display = 'none';
+        favoriteBox.classList.remove('active');
+        onlineMusicBox.classList.remove('active');
         voiceBtn.style.display = 'none';
         searchInput.placeholder = 'Tìm kênh VTV1, SCTV, HBO, HTV...';
         renderIptvCategoryBar(iptvChannelsList);
       } else {
         tvCatBar.classList.remove('active');
         tvCatBar.innerHTML = '';
+        onlineMusicBox.classList.remove('active');
 
         if (isSC) {
           onlineTabBtn.textContent = '☁️ SoundCloud';
@@ -1157,14 +2721,22 @@
           scBox.style.display = 'flex';
           playlistInput.style.display = 'none';
           voiceBtn.style.display = 'flex';
-          searchInput.placeholder = 'Nhập tên bài hát SoundCloud...';
+          const isScFav = document.getElementById('scFavoriteCheckbox')?.checked;
+          if (isScFav) {
+            favoriteBox.classList.add('active');
+            favoriteLinkInput.placeholder = 'Dán link SoundCloud yêu thích vào đây...';
+            searchInput.placeholder = 'Lọc nhanh trong Yêu thích SoundCloud...';
+          } else {
+            favoriteBox.classList.remove('active');
+            searchInput.placeholder = 'Nhập tên bài hát SoundCloud...';
+          }
         } else {
           onlineTabBtn.textContent = '▶ YouTube Online';
           mainTitle.textContent = 'YouTube Jukebox';
           ytBox.style.display = 'flex';
           scBox.style.display = 'none';
           voiceBtn.style.display = 'flex';
-          searchInput.placeholder = 'Nhập tên bài hát...';
+          favoriteLinkInput.placeholder = 'Dán link hoặc ID YouTube yêu thích...';
           updateSearchMode(false);
         }
       }
@@ -1175,7 +2747,25 @@
       return checked.map(cb => cb.value);
     }
 
+    function onSoundCloudFavoriteToggle() {
+      const scFavCb = document.getElementById('scFavoriteCheckbox');
+      const isFav = Boolean(scFavCb && scFavCb.checked);
+      localStorage.setItem('scFavoriteCheckbox', isFav);
+
+      if (isFav) {
+        document.querySelectorAll('.sc-genre-cb').forEach(cb => { cb.checked = false; });
+      }
+      applyMusicSourceUI();
+      newSearch();
+    }
+
     function onSoundCloudGenreChange() {
+      const scFavCb = document.getElementById('scFavoriteCheckbox');
+      if (scFavCb && scFavCb.checked) {
+        scFavCb.checked = false;
+        localStorage.setItem('scFavoriteCheckbox', 'false');
+        applyMusicSourceUI();
+      }
       scSuggestionCache = [];
       scSuggestionStartIndex = 0;
       newSearch();
@@ -1232,7 +2822,7 @@
         }
 
         const start = scSuggestionStartIndex;
-        const end = Math.min(start + SUGGESTIONS_PER_LOAD, scSuggestionCache.length);
+        const end = Math.min(start + 100, scSuggestionCache.length);
         const batch = scSuggestionCache.slice(start, end);
         scSuggestionStartIndex = end;
 
@@ -1294,6 +2884,9 @@
 
         const displayTitle = item.artist ? `${item.title} - ${item.artist}` : item.title;
         const imgSrc = item.thumbnail || '';
+        const isFav = isSoundCloudFavorited(item.url);
+        const heartClass = isFav ? 'btn-action btn-heart is-favorited' : 'btn-action btn-heart';
+        const heartIcon = isFav ? '❤️' : '🤍';
 
         const videoDiv = document.createElement('div');
         videoDiv.className = 'video-item';
@@ -1305,6 +2898,7 @@
               <button class="btn-action" onclick="submitSoundCloudSong('${trackKey}')">Gửi bài</button>
               <button class="btn-action btn-priority" onclick="submitSoundCloudPrioritySong('${trackKey}')">Ưu tiên</button>
               <button class="btn-action btn-playnow" onclick="submitSoundCloudPlayNow('${trackKey}')">Play Now</button>
+              <button class="${heartClass}" onclick="toggleSoundCloudHeartButton(this, '${trackKey}')" title="Yêu thích">${heartIcon}</button>
             </div>
           </div>
         `;
@@ -1368,8 +2962,13 @@
     }
     
     window.onload = function () {
+      favoritesCache = loadFavoritesLocal();
+      scFavoritesCache = loadScFavoritesLocal();
+      zingFavoritesCache = loadZingFavoritesLocal();
+      startFavoritesListener();
+
       const savedSource = localStorage.getItem("musicSource");
-      if (savedSource === 'soundcloud' || savedSource === 'youtube' || savedSource === 'tv') {
+      if (savedSource === 'soundcloud' || savedSource === 'youtube' || savedSource === 'tv' || savedSource === 'online_music' || savedSource === 'zing_mp3') {
         currentMusicSource = savedSource;
       }
 
@@ -1381,36 +2980,59 @@
       }
       
       const karaokeChecked = localStorage.getItem("karaokeCheckbox") !== "false";
-      document.getElementById("karaokeCheckbox").checked = karaokeChecked;
-      
       const playlistChecked = localStorage.getItem("playlistCheckbox") === "true";
-      document.getElementById("playlistCheckbox").checked = playlistChecked;
-      
+      const livestreamChecked = localStorage.getItem("livestreamCheckbox") === "true";
+      const favoriteChecked = localStorage.getItem("favoriteCheckbox") === "true";
+      const scFavoriteChecked = localStorage.getItem("scFavoriteCheckbox") === "true";
+
+      document.getElementById("favoriteCheckbox").checked = favoriteChecked;
+      document.getElementById("livestreamCheckbox").checked = !favoriteChecked && livestreamChecked;
+      document.getElementById("playlistCheckbox").checked = !favoriteChecked && !livestreamChecked && playlistChecked;
+      document.getElementById("karaokeCheckbox").checked = !favoriteChecked && !livestreamChecked && !playlistChecked && karaokeChecked;
       document.getElementById("suggestionCheckbox").checked = false;
+      document.getElementById("scFavoriteCheckbox").checked = scFavoriteChecked;
+
+      function exclusiveYouTubeOption(activeId) {
+        ['karaokeCheckbox', 'suggestionCheckbox', 'playlistCheckbox', 'livestreamCheckbox', 'favoriteCheckbox'].forEach(id => {
+          if (id !== activeId) {
+            document.getElementById(id).checked = false;
+          }
+        });
+        localStorage.setItem("karaokeCheckbox", document.getElementById("karaokeCheckbox").checked);
+        localStorage.setItem("playlistCheckbox", document.getElementById("playlistCheckbox").checked);
+        localStorage.setItem("livestreamCheckbox", document.getElementById("livestreamCheckbox").checked);
+        localStorage.setItem("favoriteCheckbox", document.getElementById("favoriteCheckbox").checked);
+      }
 
       document.getElementById("karaokeCheckbox").addEventListener("change", function () {
-        localStorage.setItem("karaokeCheckbox", this.checked);
-        if (this.checked) {
-            document.getElementById("suggestionCheckbox").checked = false;
-            document.getElementById("playlistCheckbox").checked = false;
-        }
+        if (this.checked) exclusiveYouTubeOption("karaokeCheckbox");
+        else localStorage.setItem("karaokeCheckbox", "false");
         updateSearchMode(true);
       });
       
       document.getElementById("playlistCheckbox").addEventListener("change", function () {
-        localStorage.setItem("playlistCheckbox", this.checked);
-        if (this.checked) {
-            document.getElementById("suggestionCheckbox").checked = false;
-            document.getElementById("karaokeCheckbox").checked = false;
-        }
+        if (this.checked) exclusiveYouTubeOption("playlistCheckbox");
+        else localStorage.setItem("playlistCheckbox", "false");
         updateSearchMode(true);
       });
       
       document.getElementById("suggestionCheckbox").addEventListener("change", function () {
-        if (this.checked) {
-            document.getElementById("playlistCheckbox").checked = false;
-            document.getElementById("karaokeCheckbox").checked = false;
-        }
+        if (this.checked) exclusiveYouTubeOption("suggestionCheckbox");
+        localStorage.setItem("favoriteCheckbox", document.getElementById("favoriteCheckbox").checked);
+        updateSearchMode(true);
+      });
+
+      document.getElementById("livestreamCheckbox").addEventListener("change", function () {
+        if (this.checked) exclusiveYouTubeOption("livestreamCheckbox");
+        else localStorage.setItem("livestreamCheckbox", "false");
+        liveFeedCache = [];
+        liveFeedStartIndex = 0;
+        updateSearchMode(true);
+      });
+
+      document.getElementById("favoriteCheckbox").addEventListener("change", function () {
+        if (this.checked) exclusiveYouTubeOption("favoriteCheckbox");
+        else localStorage.setItem("favoriteCheckbox", "false");
         updateSearchMode(true);
       });
 
@@ -1422,11 +3044,23 @@
           currentPlaylistId = extractPlaylistId(storedPlaylistLink);
       }
       
-      if (currentMusicSource === 'tv') {
+      if (currentMusicSource === 'zing_mp3') {
+          loadZingTop100();
+      } else if (currentMusicSource === 'online_music') {
+          renderOnlineMusicList(document.getElementById('searchInput').value.trim());
+      } else if (currentMusicSource === 'tv') {
           renderIptvChannels(document.getElementById('searchInput').value.trim());
       } else if (currentSearchQuery.length === 0) {
           if (currentMusicSource === 'soundcloud') {
-            loadSoundCloudSuggestions(true);
+            if (document.getElementById("scFavoriteCheckbox").checked) {
+              loadScFavoritesList(document.getElementById('searchInput').value.trim());
+            } else {
+              loadSoundCloudSuggestions(true);
+            }
+          } else if (document.getElementById("favoriteCheckbox").checked) {
+            loadFavoritesList(document.getElementById('searchInput').value.trim());
+          } else if (document.getElementById("livestreamCheckbox").checked) {
+            loadLivestreamSuggestions(true);
           } else {
             loadInitialSuggestions();
           }
@@ -1441,8 +3075,18 @@
       if (mode === 'online') {
         document.querySelector('.mode-tab:nth-child(1)').classList.add('active');
         document.getElementById('panel-online').classList.add('active');
-        if (currentMusicSource === 'tv') {
+        if (currentMusicSource === 'zing_mp3') {
+          const q = document.getElementById('searchInput').value.trim();
+          if (q) searchZingMp3(q);
+          else loadZingTop100();
+        } else if (currentMusicSource === 'online_music') {
+          renderOnlineMusicList(document.getElementById('searchInput').value.trim());
+        } else if (currentMusicSource === 'tv') {
           renderIptvChannels(document.getElementById('searchInput').value.trim());
+        } else if (currentMusicSource === 'soundcloud' && document.getElementById('scFavoriteCheckbox')?.checked) {
+          loadScFavoritesList(document.getElementById('searchInput').value.trim());
+        } else if (currentMusicSource === 'youtube' && document.getElementById('favoriteCheckbox')?.checked) {
+          loadFavoritesList(document.getElementById('searchInput').value.trim());
         }
       } else {
         document.querySelector('.mode-tab:nth-child(2)').classList.add('active');
@@ -1452,7 +3096,7 @@
       }
     }
 
-    // --- TẢI VÀ CẬP NHẬT ĐỒNG BỘ DANH SÁCH NHẠC OFFLINE TỪ TV (SỬ DỤNG localKey AN TOÀN TUYỆT ĐỐI) ---
+    // --- TẢI VÀ CẬP NHẬT ĐỒNG BỘ DANH SÁCH NHẠC OFFLINE TỪ TV ---
     function loadLocalSongsFromTV() {
       if (!currentRoom) {
         document.getElementById('localSongList').innerHTML = "<p style='text-align:center; color:#666;'>⚠️ Vui lòng kết nối TV trước!</p>";
@@ -1463,7 +3107,7 @@
         const container = document.getElementById('localSongList');
         container.innerHTML = "";
         const songs = snapshot.val();
-        remoteLocalSongsMap = {}; // Reset map tạm
+        remoteLocalSongsMap = {};
 
         if (!songs) {
           container.innerHTML = "<p style='text-align:center; color:#666;'>Chưa có bài hát offline nào trên TV hoặc TV đã xóa sạch danh sách.</p>";
@@ -1472,7 +3116,7 @@
 
         Object.keys(songs).forEach((key, index) => {
           const item = songs[key];
-          remoteLocalSongsMap[item.localKey] = item.title; // Lưu trữ tiêu đề vào bộ nhớ tạm
+          remoteLocalSongsMap[item.localKey] = item.title;
 
           const videoDiv = document.createElement('div');
           videoDiv.className = 'video-item';
@@ -1572,41 +3216,80 @@
     function toggleKaraokeCheckbox() {
       const cb = document.getElementById('karaokeCheckbox');
       cb.checked = !cb.checked;
-      localStorage.setItem("karaokeCheckbox", cb.checked);
-      if(cb.checked) {
+      if (cb.checked) {
         document.getElementById("suggestionCheckbox").checked = false;
         document.getElementById("playlistCheckbox").checked = false;
+        document.getElementById("livestreamCheckbox").checked = false;
+        document.getElementById("favoriteCheckbox").checked = false;
+        localStorage.setItem("playlistCheckbox", "false");
+        localStorage.setItem("livestreamCheckbox", "false");
+        localStorage.setItem("favoriteCheckbox", "false");
       }
+      localStorage.setItem("karaokeCheckbox", cb.checked);
       updateSearchMode(true);
       showToast(cb.checked ? "🎤 Đã bật Tìm Karaoke" : "🎤 Đã tắt Tìm Karaoke");
     }
 
     function updateSearchMode(initSearch = false) {
-        if (currentMusicSource === 'tv') {
-          if (initSearch) renderIptvChannels(document.getElementById('searchInput').value.trim());
-          return;
-        }
-        if (currentMusicSource === 'soundcloud') {
+        const favoriteBox = document.getElementById("favoriteInputBox");
+        const onlineMusicBox = document.getElementById("onlineMusicInputBox");
+        if (currentMusicSource === 'zing_mp3') {
+          if (favoriteBox) favoriteBox.classList.remove('active');
+          if (onlineMusicBox) onlineMusicBox.classList.remove('active');
           if (initSearch) newSearch();
           return;
         }
+        if (currentMusicSource === 'online_music') {
+          if (favoriteBox) favoriteBox.classList.remove('active');
+          if (onlineMusicBox) onlineMusicBox.classList.add('active');
+          if (initSearch) renderOnlineMusicList(document.getElementById('searchInput').value.trim());
+          return;
+        }
+        if (currentMusicSource === 'tv') {
+          if (favoriteBox) favoriteBox.classList.remove('active');
+          if (onlineMusicBox) onlineMusicBox.classList.remove('active');
+          if (initSearch) renderIptvChannels(document.getElementById('searchInput').value.trim());
+          return;
+        }
+        if (onlineMusicBox) onlineMusicBox.classList.remove('active');
+        if (currentMusicSource === 'soundcloud') {
+          const isScFav = document.getElementById('scFavoriteCheckbox')?.checked;
+          if (favoriteBox) favoriteBox.classList.toggle('active', Boolean(isScFav));
+          if (initSearch) newSearch();
+          return;
+        }
+        const favoriteChecked = document.getElementById("favoriteCheckbox").checked;
+        const livestreamChecked = document.getElementById("livestreamCheckbox").checked;
         const playlistChecked = document.getElementById("playlistCheckbox").checked;
         const suggestionChecked = document.getElementById("suggestionCheckbox").checked;
         const input = document.getElementById("playlistLinkInput");
         const searchInput = document.getElementById("searchInput");
         const isConnectedAsAdmin = currentRoom === ADMIN_ROOM_CODE;
 
-        if (suggestionChecked) {
+        if (favoriteChecked) {
+            currentSearchMode = 'favorite';
+            input.style.display = "none";
+            if (favoriteBox) favoriteBox.classList.add('active');
+            searchInput.placeholder = "Lọc nhanh trong danh sách Favorite...";
+        } else if (livestreamChecked) {
+            currentSearchMode = searchInput.value.trim().length > 0 ? 'livestream_search' : 'livestream_feed';
+            input.style.display = "none";
+            if (favoriteBox) favoriteBox.classList.remove('active');
+            searchInput.placeholder = "Nói hoặc tìm livestream (vd: Dòng Cây Đã Đời, Quang Lập, Giọng ca để đời)...";
+        } else if (suggestionChecked) {
             currentSearchMode = isConnectedAsAdmin ? 'suggestion_admin' : 'suggestion'; 
             input.style.display = "none";
+            if (favoriteBox) favoriteBox.classList.remove('active');
             searchInput.placeholder = "Nhập tên bài hát để lọc trong danh sách Đề xuất...";
         } else if (playlistChecked) {
             currentSearchMode = 'playlist';
             input.style.display = "block";
+            if (favoriteBox) favoriteBox.classList.remove('active');
             searchInput.placeholder = "Nhập tên bài hát để lọc (chỉ lọc 50 bài đầu) hoặc để trống để xem danh sách...";
         } else {
             currentSearchMode = searchInput.value.trim().length > 0 ? 'search' : 'suggestion';
             input.style.display = "none";
+            if (favoriteBox) favoriteBox.classList.remove('active');
             searchInput.placeholder = "Nhập tên bài hát...";
         }
         
@@ -1646,13 +3329,28 @@
       showToast("🔗 Đã kết nối mã " + code);
       loadPlaylist();
       listenToIptvChannels();
+      listenToOnlineMusic();
       toggleConnectModal(); 
       
-      if (currentMusicSource === 'tv') {
+      if (currentMusicSource === 'zing_mp3') {
+          const q = document.getElementById('searchInput').value.trim();
+          if (q) searchZingMp3(q);
+          else loadZingTop100();
+      } else if (currentMusicSource === 'online_music') {
+          renderOnlineMusicList(document.getElementById('searchInput').value.trim());
+      } else if (currentMusicSource === 'tv') {
           renderIptvChannels(document.getElementById('searchInput').value.trim());
       } else if (currentSearchQuery.length === 0) {
           if (currentMusicSource === 'soundcloud') {
-            loadSoundCloudSuggestions(true);
+            if (document.getElementById("scFavoriteCheckbox").checked) {
+              loadScFavoritesList(document.getElementById('searchInput').value.trim());
+            } else {
+              loadSoundCloudSuggestions(true);
+            }
+          } else if (document.getElementById("favoriteCheckbox").checked) {
+            loadFavoritesList(document.getElementById('searchInput').value.trim());
+          } else if (document.getElementById("livestreamCheckbox").checked) {
+            loadLivestreamSuggestions(true);
           } else {
             loadInitialSuggestions();
           }
@@ -1681,19 +3379,38 @@
     function clearRoomCode() {
       localStorage.removeItem("lastRoom");
       detachIptvChannelsListener();
+      detachOnlineMusicListener();
       iptvChannelsList = [];
       selectedIptvCategory = 'ALL';
       activePlayingChannelNumber = null;
+      onlineMusicList = [];
+      remoteOnlineSongsMap = {};
+      selectedOnlineMusicCategory = 'ALL';
+      refreshOnlineMusicCategoryDatalist([]);
       currentRoom = null;
       document.getElementById('userCodeInput').value = '';
       updateConnectUI(false);
       showToast("🚪 Đã đăng xuất");
       document.getElementById('playlist').innerHTML = '';
       toggleConnectModal();
-      if (currentMusicSource === 'tv') {
+      if (currentMusicSource === 'zing_mp3') {
+        const q = document.getElementById('searchInput').value.trim();
+        if (q) searchZingMp3(q);
+        else loadZingTop100();
+      } else if (currentMusicSource === 'online_music') {
+        renderOnlineMusicList('');
+      } else if (currentMusicSource === 'tv') {
         renderIptvChannels('');
       } else if (currentMusicSource === 'soundcloud') {
-        loadSoundCloudSuggestions(true);
+        if (document.getElementById("scFavoriteCheckbox").checked) {
+          loadScFavoritesList('');
+        } else {
+          loadSoundCloudSuggestions(true);
+        }
+      } else if (document.getElementById("favoriteCheckbox").checked) {
+        loadFavoritesList('');
+      } else if (document.getElementById("livestreamCheckbox").checked) {
+        loadLivestreamSuggestions(true);
       } else {
         loadInitialSuggestions();
       }
@@ -1744,7 +3461,8 @@
 
           const titleSpan = document.createElement("span");
           const prioBadge = s.priority === true ? "⭐ [Ưu tiên] " : "";
-          const prefix = index === 0 ? `▶️ Đang phát: ${prioBadge}` : `${index + 1}. ${prioBadge}`;
+          const liveBadge = s.isLive === true ? "🔴 [LIVE] " : "";
+          const prefix = index === 0 ? `▶️ Đang phát: ${prioBadge}${liveBadge}` : `${index + 1}. ${prioBadge}${liveBadge}`;
           titleSpan.textContent = `${prefix}${shortTitle}`;
 
           const removeBtn = document.createElement("button");
@@ -1804,6 +3522,20 @@
         nextPageToken = null; 
         playlistCache = []; 
 
+        if (currentMusicSource === 'zing_mp3') {
+          if (currentSearchQuery.length > 0) {
+            searchZingMp3(currentSearchQuery);
+          } else {
+            loadZingTop100();
+          }
+          return;
+        }
+
+        if (currentMusicSource === 'online_music') {
+          renderOnlineMusicList(currentSearchQuery);
+          return;
+        }
+
         if (currentMusicSource === 'tv') {
           renderIptvChannels(currentSearchQuery);
           return;
@@ -1812,7 +3544,9 @@
         document.getElementById('searchResults').innerHTML = '';
 
         if (currentMusicSource === 'soundcloud') {
-          if (currentSearchQuery.length > 0) {
+          if (document.getElementById("scFavoriteCheckbox")?.checked) {
+            loadScFavoritesList(currentSearchQuery);
+          } else if (currentSearchQuery.length > 0) {
             searchSoundCloud(currentSearchQuery);
           } else {
             loadSoundCloudSuggestions(true);
@@ -1820,10 +3554,23 @@
           return;
         }
         
+        const favoriteChecked = document.getElementById("favoriteCheckbox").checked;
+        const livestreamChecked = document.getElementById("livestreamCheckbox").checked;
         const playlistChecked = document.getElementById("playlistCheckbox").checked;
         const suggestionChecked = document.getElementById("suggestionCheckbox").checked;
         
-        if (suggestionChecked && currentSearchQuery.length > 0) {
+        if (favoriteChecked) {
+            currentSearchMode = 'favorite';
+            loadFavoritesList(currentSearchQuery);
+        } else if (livestreamChecked) {
+            if (currentSearchQuery.length > 0) {
+                currentSearchMode = 'livestream_search';
+                searchYouTubeLivestreams(currentSearchQuery, true, null);
+            } else {
+                currentSearchMode = 'livestream_feed';
+                loadLivestreamSuggestions(true);
+            }
+        } else if (suggestionChecked && currentSearchQuery.length > 0) {
             currentSearchMode = currentRoom === ADMIN_ROOM_CODE ? 'suggestion_admin_filter' : 'suggestion_filter';
             filterSuggestions(currentSearchQuery);
         } else if (currentSearchQuery.length > 0) {
@@ -1838,6 +3585,163 @@
             loadInitialSuggestions();
         }
         updateSearchMode();
+    }
+
+    // --- TÌM KIẾM & TRỘN LIVESTREAM TRỰC TIẾP (ĐA TẦNG DỰ PHÒNG) ---
+    async function fetchLiveSearchBatch(query, maxResults = 50, pageToken = null) {
+      let url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&eventType=live&maxResults=${maxResults}&q=${encodeURIComponent(query)}&key=${YOUTUBE_API_KEY}`;
+      if (pageToken) url += `&pageToken=${pageToken}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (res.status !== 200 || data.error || !Array.isArray(data.items)) {
+        return { items: [], nextPageToken: null, error: data.error || null };
+      }
+      return { items: data.items, nextPageToken: data.nextPageToken || null, error: null };
+    }
+
+    async function fetchBroadLiveFallbackBatch(query, maxResults = 25) {
+      const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=${maxResults}&q=${encodeURIComponent(query)}&key=${YOUTUBE_API_KEY}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (res.status !== 200 || data.error || !Array.isArray(data.items)) {
+        return { items: [], error: data.error || null };
+      }
+      const liveItems = data.items.filter(it => {
+        const status = (it?.snippet?.liveBroadcastContent || '').toLowerCase();
+        const title = (it?.snippet?.title || '').toLowerCase();
+        return status === 'live' || title.includes('live') || title.includes('trực tiếp') || title.includes('livestream');
+      });
+      return { items: liveItems, error: null };
+    }
+
+    async function loadLivestreamSuggestions(isNewLoad = true) {
+      const container = document.getElementById('searchResults');
+      const loadMoreBtn = document.getElementById('loadMoreBtn');
+
+      if (isNewLoad) {
+        container.innerHTML = 'Đang tìm danh sách livestream trực tiếp...';
+        loadMoreBtn.style.display = 'none';
+        liveFeedCache = [];
+        liveFeedStartIndex = 0;
+      }
+
+      try {
+        if (liveFeedCache.length === 0) {
+          const allQueries = [...LIVESTREAM_PRIORITY_QUERIES, ...LIVESTREAM_GENRE_QUERIES];
+          const batches = await Promise.all(
+            allQueries.map(q => fetchLiveSearchBatch(q, 20, null).catch(() => ({ items: [], error: null })))
+          );
+
+          const hasQuotaOrApiError = batches.some(b => b && b.error);
+          const seenIds = new Set();
+          const poolItems = [];
+
+          const pushItems = (items) => {
+            (items || []).forEach(item => {
+              const vid = item?.id?.videoId;
+              if (!vid || seenIds.has(vid)) return;
+              seenIds.add(vid);
+              poolItems.push({ ...item, _isLiveItem: true });
+            });
+          };
+
+          batches.forEach(batch => pushItems(batch?.items));
+
+          if (poolItems.length === 0) {
+            const fallbackQueries = [
+              'giong ca de doi live',
+              'Quang Lap live',
+              'livestream nhac song',
+              'nhac bolero live',
+              'nhac tru tinh live',
+              'karaoke live'
+            ];
+            const fbBatches = await Promise.all(
+              fallbackQueries.map(q => fetchBroadLiveFallbackBatch(q, 20).catch(() => ({ items: [], error: null })))
+            );
+            fbBatches.forEach(b => pushItems(b?.items));
+          }
+
+          liveFeedCache = shuffleArray(poolItems).slice(0, LIVESTREAM_MAX_ITEMS);
+          liveFeedStartIndex = 0;
+
+          if (liveFeedCache.length === 0 && hasQuotaOrApiError) {
+            container.innerHTML = '⚠️ YouTube API đang báo lỗi hoặc hết hạn ngạch (quota) vào lúc này.';
+            loadMoreBtn.style.display = 'none';
+            return;
+          }
+        }
+
+        if (liveFeedCache.length === 0) {
+          container.innerHTML = 'Hiện chưa tìm thấy buổi livestream trực tiếp nào. Hãy thử gõ từ khóa cụ thể vào ô tìm kiếm.';
+          loadMoreBtn.style.display = 'none';
+          return;
+        }
+
+        const start = liveFeedStartIndex;
+        const end = Math.min(start + SUGGESTIONS_PER_LOAD, liveFeedCache.length);
+        const batchToShow = liveFeedCache.slice(start, end);
+        liveFeedStartIndex = end;
+
+        renderSearchResults(batchToShow, isNewLoad);
+        showToast(`🔴 Đã tải ${batchToShow.length} livestream (tổng ${liveFeedCache.length} bài).`);
+
+        if (liveFeedStartIndex < liveFeedCache.length) {
+          loadMoreBtn.style.display = 'block';
+          loadMoreBtn.innerText = `TẢI TIẾP (${liveFeedStartIndex}/${liveFeedCache.length})`;
+        } else {
+          loadMoreBtn.style.display = 'none';
+        }
+      } catch (e) {
+        container.innerHTML = 'LỖI: Không thể tải danh sách livestream.';
+        showToast("⚠️ Lỗi livestream: " + e.message);
+      }
+    }
+
+    async function searchYouTubeLivestreams(query, isNewSearch = true, pageToken = null) {
+      const container = document.getElementById('searchResults');
+      const loadMoreBtn = document.getElementById('loadMoreBtn');
+      if (!query && isNewSearch) return;
+
+      if (isNewSearch) {
+        container.innerHTML = `Đang tìm livestream "${query}"...`;
+      } else {
+        loadMoreBtn.innerText = 'Đang tải...';
+      }
+
+      try {
+        let result = await fetchLiveSearchBatch(query, RESULTS_PER_PAGE, pageToken);
+        let items = result.items || [];
+
+        if (items.length === 0 && !pageToken) {
+          const fb = await fetchBroadLiveFallbackBatch(`${query} live`, RESULTS_PER_PAGE);
+          items = fb.items || [];
+          result = { items, nextPageToken: null, error: fb.error || result.error };
+        }
+
+        if (result.error && items.length === 0) {
+          container.innerHTML = '⚠️ Lỗi tìm kiếm livestream (có thể do hết quota API hoặc lỗi mạng).';
+          loadMoreBtn.style.display = 'none';
+          return;
+        }
+
+        const markedItems = items.map(v => ({ ...v, _isLiveItem: true }));
+        nextPageToken = result.nextPageToken;
+        if (isNewSearch) container.innerHTML = '';
+
+        renderSearchResults(markedItems, isNewSearch);
+
+        if (nextPageToken) {
+          loadMoreBtn.style.display = 'block';
+          loadMoreBtn.innerText = 'HIỆN THÊM';
+        } else {
+          loadMoreBtn.style.display = 'none';
+        }
+      } catch (e) {
+        if (isNewSearch) container.innerHTML = '';
+        showToast("⚠️ Lỗi tìm livestream: " + e.message);
+        loadMoreBtn.style.display = 'none';
+      }
     }
     
     function filterSuggestions(query) {
@@ -1864,12 +3768,29 @@
     }
 
     function loadMore() {
-        if (currentMusicSource === 'tv') {
+        if (currentMusicSource === 'tv' || currentMusicSource === 'online_music' || currentMusicSource === 'zing_mp3') {
+          return;
+        }
+        if (currentMusicSource === 'youtube' && document.getElementById('favoriteCheckbox')?.checked) {
           return;
         }
         if (currentMusicSource === 'soundcloud') {
+          if (document.getElementById('scFavoriteCheckbox')?.checked) return;
           loadSoundCloudSuggestions(false);
           return;
+        }
+        if (currentSearchMode === 'livestream_feed') {
+            if (liveFeedStartIndex < liveFeedCache.length) {
+                loadLivestreamSuggestions(false);
+            } else {
+                showToast("⚠️ Đã hiển thị đủ 100 livestream.");
+            }
+            return;
+        }
+        if (currentSearchMode === 'livestream_search') {
+            if (!nextPageToken) return showToast("⚠️ Không còn kết quả livestream!");
+            searchYouTubeLivestreams(currentSearchQuery, false, nextPageToken);
+            return;
         }
         if (currentSearchMode === 'search') {
             if (!nextPageToken) return showToast("⚠️ Không còn kết quả!");
@@ -2118,23 +4039,31 @@
         if (!vid) return; 
 
         const title = item.snippet.title;
-        const img = item.snippet.thumbnails.medium.url;
+        const img = item.snippet.thumbnails?.medium?.url || item.snippet.thumbnails?.high?.url || `https://img.youtube.com/vi/${vid}/mqdefault.jpg`;
+        const isLive = item._isLiveItem === true || item.snippet?.liveBroadcastContent === 'live' || document.getElementById("livestreamCheckbox").checked;
+        const liveFlag = isLive ? 1 : 0;
+
         const videoDiv = document.createElement('div');
         videoDiv.className = 'video-item';
         const safeTitle = encodeURIComponent(title);
+        const liveBadgeHtml = isLive ? `<span class="live-tag">LIVE</span>` : '';
+        const isFav = isYoutubeFavorited(vid);
+        const heartClass = isFav ? 'btn-action btn-heart is-favorited' : 'btn-action btn-heart';
+        const heartIcon = isFav ? '❤️' : '🤍';
         
         const addSuggestionButton = isConnectedAsAdmin
-            ? `<button class="btn-action" style="background-color: #2ecc71;" onclick="addSuggestion('${vid}', decodeURIComponent('${safeTitle}'))">➕ Đề xuất</button>`
+            ? `<button class="btn-action" style="background-color: #2ecc71;" onclick="addSuggestion('${vid}', decodeURIComponent('${safeTitle}'), ${liveFlag})">➕ Đề xuất</button>`
             : ''; 
 
         videoDiv.innerHTML = `
           <img src="${img}">
           <div class="video-info">
-            <div class="video-title">${title}</div>
+            <div class="video-title">${liveBadgeHtml}${title}</div>
             <div class="action-buttons-row">
-              <button class="btn-action" onclick="submitSong('${vid}', decodeURIComponent('${safeTitle}'))">Gửi bài</button>
-              <button class="btn-action btn-priority" onclick="submitPrioritySong('${vid}', decodeURIComponent('${safeTitle}'))">Ưu tiên</button>
-              <button class="btn-action btn-playnow" onclick="submitPrioritySong2('${vid}', decodeURIComponent('${safeTitle}'))">Play Now</button>
+              <button class="btn-action" onclick="submitSong('${vid}', decodeURIComponent('${safeTitle}'), ${liveFlag})">Gửi bài</button>
+              <button class="btn-action btn-priority" onclick="submitPrioritySong('${vid}', decodeURIComponent('${safeTitle}'), ${liveFlag})">Ưu tiên</button>
+              <button class="btn-action btn-playnow" onclick="submitPrioritySong2('${vid}', decodeURIComponent('${safeTitle}'), ${liveFlag})">Play Now</button>
+              <button class="${heartClass}" onclick="toggleYoutubeHeartButton(this, '${vid}', decodeURIComponent('${safeTitle}'), ${liveFlag})" title="Favorite">${heartIcon}</button>
               ${addSuggestionButton}
             </div>
           </div>
@@ -2155,10 +4084,15 @@
         suggestions.forEach(item => {
             const vid = item.videoId;
             const title = item.title;
+            const isLive = item.isLive === true ? 1 : 0;
             const img = `https://img.youtube.com/vi/${vid}/mqdefault.jpg`; 
             const videoDiv = document.createElement('div');
             videoDiv.className = 'video-item';
             const safeTitle = encodeURIComponent(title);
+            const liveBadgeHtml = isLive ? `<span class="live-tag">LIVE</span>` : '';
+            const isFav = isYoutubeFavorited(vid);
+            const heartClass = isFav ? 'btn-action btn-heart is-favorited' : 'btn-action btn-heart';
+            const heartIcon = isFav ? '❤️' : '🤍';
             
             const removeButtonHtml = hideRemoveButton ? '' : 
                 `<button class="btn-action" style="background-color: #e74c3c;" onclick="removeSuggestion('${vid}')">🗑 Xóa ĐX</button>`;
@@ -2166,11 +4100,12 @@
             videoDiv.innerHTML = `
               <img src="${img}">
               <div class="video-info">
-                <div class="video-title">${title}</div>
+                <div class="video-title">${liveBadgeHtml}${title}</div>
                 <div class="action-buttons-row">
-                  <button class="btn-action" onclick="submitSong('${vid}', decodeURIComponent('${safeTitle}'))">Gửi bài</button>
-                  <button class="btn-action btn-priority" onclick="submitPrioritySong('${vid}', decodeURIComponent('${safeTitle}'))">Ưu tiên</button>
-                  <button class="btn-action btn-playnow" onclick="submitPrioritySong2('${vid}', decodeURIComponent('${safeTitle}'))">Play Now</button>
+                  <button class="btn-action" onclick="submitSong('${vid}', decodeURIComponent('${safeTitle}'), ${isLive})">Gửi bài</button>
+                  <button class="btn-action btn-priority" onclick="submitPrioritySong('${vid}', decodeURIComponent('${safeTitle}'), ${isLive})">Ưu tiên</button>
+                  <button class="btn-action btn-playnow" onclick="submitPrioritySong2('${vid}', decodeURIComponent('${safeTitle}'), ${isLive})">Play Now</button>
+                  <button class="${heartClass}" onclick="toggleYoutubeHeartButton(this, '${vid}', decodeURIComponent('${safeTitle}'), ${isLive})" title="Favorite">${heartIcon}</button>
                   ${removeButtonHtml}
                 </div>
               </div>
@@ -2179,26 +4114,32 @@
         });
     }
 
-    function submitSong(videoId, title) {
+    function submitSong(videoId, title, isLive = 0) {
       if (!currentRoom) return showToast("⚠️ Bạn chưa kết nối!");
+      const liveBool = Boolean(isLive);
       const song = {
         videoId: videoId,
         title: title,
+        isLive: liveBool,
+        liveBroadcastContent: liveBool ? 'live' : 'none',
         priority: false,
         prioritySeq: 0,
         timestamp: Date.now(),
         status: "waiting"
       };
       db.ref(`rooms/${currentRoom}/playlist`).push(song)
-        .then(() => showToast("✅ Đã thêm vào hàng đợi"));
+        .then(() => showToast(liveBool ? "✅ Đã thêm livestream vào hàng đợi" : "✅ Đã thêm vào hàng đợi"));
     }
 
-    function submitPrioritySong(videoId, title) {
+    function submitPrioritySong(videoId, title, isLive = 0) {
       if (!currentRoom) return showToast("⚠️ Bạn chưa kết nối!");
+      const liveBool = Boolean(isLive);
       const now = Date.now();
       const song = {
         videoId: videoId,
         title: title,
+        isLive: liveBool,
+        liveBroadcastContent: liveBool ? 'live' : 'none',
         priority: true,
         prioritySeq: now,
         timestamp: now,
@@ -2208,20 +4149,23 @@
         .then(() => showToast("⭐ Đã ưu tiên lên vị trí số 1"));
     }
 
-    function submitPrioritySong2(videoId, title) {
+    function submitPrioritySong2(videoId, title, isLive = 0) {
       if (!currentRoom) return showToast("⚠️ Bạn chưa kết nối!");
+      const liveBool = Boolean(isLive);
       db.ref(`rooms/${currentRoom}/command`).set({
         type: 'PLAY_NOW',
         videoId: videoId,
         title: title,
+        isLive: liveBool,
+        liveBroadcastContent: liveBool ? 'live' : 'none',
         time: Date.now()
       });
-      showToast("⚡ Lệnh: Phát ngay lập tức!");
+      showToast(liveBool ? "⚡ Lệnh: Phát ngay livestream!" : "⚡ Lệnh: Phát ngay lập tức!");
     }
 
-    function addSuggestion(videoId, title) {
+    function addSuggestion(videoId, title, isLive = 0) {
       if (currentRoom !== ADMIN_ROOM_CODE) return showToast("⚠️ Chỉ Admin (phòng 99999) mới được thêm!");
-      const suggestion = { videoId: videoId, title: title, addedAt: Date.now() };
+      const suggestion = { videoId: videoId, title: title, isLive: Boolean(isLive), addedAt: Date.now() };
       db.ref(`suggestions/${videoId}`).set(suggestion)
         .then(() => showToast(`✅ Đã thêm '${title}' vào Đề xuất.`))
         .catch(error => showToast("Lỗi: " + error.message));
