@@ -1,4 +1,4 @@
-i#EXTM3U url-tvg="https://epg.io.vn/epgu.xml"
+#EXTM3U url-tvg="https://epg.io.vn/epgu.xml"
 #EXTINF:-1 tvg-logo="https://i.ytimg.com/vi/BU6MW4VzT7U/hqdefault.jpg" group-title="Giọng ca để đời",Giọng ca để đời
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36
 http://dvrfl05.bozztv.com/vch_vchannel5/tracks-v1a1/mono.m3u8
