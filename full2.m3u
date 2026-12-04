@@ -128,6 +128,8 @@ https://rumble.com/hls-vod/I43eXt8DNJE/playlist.m3u8
 https://a.kvp726.com/20261013/cbcYptZk/3500kb/hls/index.m3u8
 #EXTINF:-1 tvg-id="360-karaoke-bolero" group-title="Giải trí" group-logo="https://toiyeuvietnam.dpdns.org/HoiQuanLogo/Images/HinhNhom.png" tvg-logo="https://toiyeuvietnam.dpdns.org/Logo/360-karaoke-bolero/KenhCoBan.png",360 Karaoke Bolero
 https://toiyeuvietnam.dpdns.org/KhongKinhDoanhTrenLinkNay/360-karaoke-bolero/KenhCoBan.m3u8
+#EXTINF:-1 tvg-id="360-tham-tu-conan" group-title="Giải trí" group-logo="https://toiyeuvietnam.dpdns.org/HoiQuanLogo/Images/HinhNhom.png" tvg-logo="https://toiyeuvietnam.dpdns.org/Logo/360-tham-tu-conan/KenhCoBan.png",360 Thám tử Conan
+https://toiyeuvietnam.dpdns.org/KhongKinhDoanhTrenLinkNay/360-tham-tu-conan/KenhCoBan.m3u8
 #EXTINF:-1 group-title="🎬 Rạp Phim" tvg-logo="https://img-zlr1.tv360.vn/image1/2026/04/09/08/1775697767861/9a6dc88794cf_640_360.png", 360 Phim Âu Mỹ
 #EXTVLCOPT:http-user-agent=Dalvik/2.1.0
 https://vmttv.dpdns.org/tv360/?id=phim-au-my
